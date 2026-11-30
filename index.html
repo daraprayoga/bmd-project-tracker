@@ -1206,6 +1206,121 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
   .side-tools .pal-hint{flex:1;min-width:0;margin-top:0;padding:7px 6px;white-space:nowrap;}
   .side-tools .theme-btn,.side-tools #inboxBtn{margin:0;flex:none;align-self:center;}
   .side-tools #inboxBtn{margin-left:0;}
+
+  /* ===== TIMELINE PROJECT v0.84 ===== */
+  .card-tl{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--card);color:var(--accent-text);border-radius:8px;padding:3px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;}
+  .card-tl:hover{background:var(--accent-soft);}
+  .card-tl svg{flex-shrink:0;}
+  #tlSec{margin-top:6px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--col-bg);}
+  #tlSec[hidden]{display:none;}
+  #tlSecInfo{flex:1;min-width:200px;font-size:12.5px;color:var(--ink-soft);line-height:1.45;}
+  .tl-modal{background:var(--card);border-radius:24px;width:min(1500px,96vw);height:min(880px,92vh);display:flex;flex-direction:column;padding:18px 20px 14px;box-shadow:0 24px 60px -20px rgba(28,27,24,.45);position:relative;margin:auto;min-width:0;}
+  .tl-head{display:flex;align-items:flex-start;gap:12px;}
+  .tl-head h2{margin:0;font-size:20px;line-height:1.2;}
+  .tl-sub{font-size:12.5px;color:var(--ink-soft);margin-top:3px;}
+  .tl-sub.late{color:var(--danger-text);font-weight:600;}
+  .tl-x{margin-left:auto;border:0;background:transparent;color:var(--ink-soft);width:34px;height:34px;border-radius:10px;font-size:22px;line-height:1;cursor:pointer;}
+  .tl-x:hover{background:var(--col-bg);color:var(--ink);}
+  .tl-tool{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 10px;}
+  .tl-seg{display:inline-flex;background:var(--col-bg);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;}
+  .tl-seg button{border:0;background:transparent;border-radius:7px;padding:5px 11px;font:inherit;font-size:12px;font-weight:700;color:var(--ink-soft);cursor:pointer;}
+  .tl-seg button.on{background:var(--card);color:var(--accent-text);box-shadow:0 1px 2px rgba(28,27,24,.12);}
+  .tl-ck{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+  .tl-sp{flex:1;}
+  .tl-b{border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+  .tl-b:hover:not(:disabled){background:var(--col-bg);}
+  .tl-b:disabled{opacity:.45;cursor:not-allowed;}
+  .tl-b.pri{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .tl-b.pri:hover{background:var(--accent-text);}
+  .tl-b[hidden],.tl-modal [hidden]{display:none !important;}
+  .tl-main{flex:1;min-height:0;display:flex;position:relative;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--card);}
+  #tlChart{display:flex;flex:1;min-width:0;min-height:0;}
+  .tl-left{width:210px;flex-shrink:0;border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--card);z-index:5;}
+  #tlLeftHd{border-bottom:1px solid var(--border);display:flex;align-items:flex-end;padding:0 14px 8px;font-size:12px;font-weight:600;color:var(--ink-faint);}
+  #tlLeftScroll{flex:1;overflow:hidden;}
+  .tl-lab{border-bottom:1px solid var(--border-soft);padding:8px 8px;display:flex;box-sizing:border-box;}
+  .tl-lab-b{all:unset;box-sizing:border-box;width:100%;min-width:0;cursor:pointer;border-radius:10px;padding:0 8px;display:flex;flex-direction:column;gap:4px;justify-content:center;color:var(--ink);}
+  .tl-lab-b:hover,.tl-lab-b.on{background:var(--col-bg);}
+  .tl-lab-b:focus-visible{outline:2px solid var(--accent-text);outline-offset:-2px;}
+  .tl-lab-n{font-size:13px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tl-lab-r{font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;align-self:flex-start;background:var(--col-bg);color:var(--ink-soft);}
+  .tl-lab-r.kmain{background:var(--accent-soft);color:var(--accent-text);}
+  .tl-lab-m{display:flex;align-items:center;gap:7px;}
+  .tl-lab-c{font-size:11.5px;color:var(--ink-faint);}
+  .tl-scroll{flex:1;min-width:0;overflow:auto;position:relative;}
+  #tlHd{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--border);}
+  .tl-hd-in{position:relative;}
+  .tl-mo{position:absolute;top:0;height:24px;border-left:1px solid var(--border-soft);box-sizing:border-box;}
+  .tl-mo span{position:sticky;left:8px;display:inline-block;white-space:nowrap;padding:5px 8px;font-size:12px;font-weight:700;color:var(--ink);}
+  .tl-dy{position:absolute;top:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--ink-soft);box-sizing:border-box;}
+  .tl-dy.we{color:var(--ink-faint);}
+  .tl-dy.today span{background:var(--accent);color:#fff;border-radius:999px;padding:2px 6px;min-width:20px;text-align:center;font-weight:700;}
+  .tl-cv{position:relative;}
+  .tl-we{position:absolute;top:0;bottom:0;background:var(--col-bg);opacity:.7;}
+  .tl-wk{position:absolute;top:0;bottom:0;width:1px;background:var(--border-soft);}
+  .tl-ln{position:absolute;left:0;right:0;border-bottom:1px solid var(--border-soft);}
+  .tl-now{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent);opacity:.75;z-index:2;}
+  .tl-tg{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--danger);z-index:2;}
+  .tl-tg span{position:absolute;bottom:4px;left:6px;font-style:normal;font-size:11px;font-weight:700;color:var(--danger-text);background:var(--card);border-radius:6px;padding:1px 6px;border:1px solid var(--danger-soft);white-space:nowrap;}
+  .tl-svg{position:absolute;left:0;top:0;z-index:3;pointer-events:none;overflow:visible;}
+  .tl-ln-d{fill:none;stroke:var(--ink-faint);stroke-width:1.5;stroke-linejoin:round;}
+  .tl-ln-d.c{stroke:var(--accent);stroke-width:2;}
+  .tl-ln-d.tmp{stroke:var(--accent);stroke-dasharray:4 3;}
+  .tl-bar{position:absolute;z-index:4;border-radius:10px;box-sizing:border-box;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:700;touch-action:none;user-select:none;border:1.5px solid transparent;}
+  .tl-bar.kmain{background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent);}
+  .tl-bar.ksup{background:var(--col-bg);color:var(--ink);border-color:var(--ink-soft);}
+  .tl-bar.ed{cursor:grab;}
+  .tl-bar.ed:active{cursor:grabbing;}
+  .tl-bar:not(.ed){cursor:pointer;}
+  .tl-bar.crit{border-color:var(--accent);border-width:2px;}
+  .tl-bar.sel{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink);z-index:5;}
+  .tl-bar.drop{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent);}
+  .tl-bar:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;}
+  .tl-bar.done.kmain{background:var(--accent);color:#fff;}
+  .tl-bar.done.ksup{background:var(--ink-soft);color:var(--card);}
+  .tl-bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:5px;position:relative;z-index:1;}
+  .tl-pg{position:absolute;left:0;bottom:0;height:4px;border-radius:0 3px 3px 10px;background:var(--accent);}
+  .tl-bar.ksup .tl-pg{background:var(--ink-soft);}
+  .tl-rs{position:absolute;right:0;top:0;bottom:0;width:9px;cursor:ew-resize;border-radius:0 10px 10px 0;}
+  .tl-bar:hover .tl-rs{background:rgba(0,0,0,.09);}
+  .tl-dot{position:absolute;right:-8px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--card);border:2px solid var(--accent);cursor:crosshair;opacity:0;transition:opacity .12s;z-index:2;}
+  .tl-bar:hover .tl-dot,.tl-bar:focus-visible .tl-dot,.tl-bar.sel .tl-dot{opacity:1;}
+  .tl-panel{position:absolute;right:10px;top:10px;bottom:10px;width:292px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;overflow:auto;z-index:8;box-shadow:0 12px 32px -12px rgba(28,27,24,.35);}
+  .tlp-h{display:flex;align-items:center;margin-bottom:6px;}
+  .tlp-h h3{margin:0;font-size:14px;}
+  .tlp-x{margin-left:auto;border:0;background:transparent;font-size:20px;line-height:1;color:var(--ink-soft);width:28px;height:28px;border-radius:8px;cursor:pointer;}
+  .tlp-x:hover{background:var(--col-bg);}
+  .tlp-l{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin:11px 0 4px;}
+  .tl-panel input[type=text],.tl-panel input[type=date],.tl-panel input[type=number],.tl-panel select{width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;}
+  .tl-panel input[type=range]{width:100%;accent-color:var(--accent);}
+  .tlp-r{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .tlp-info{font-size:12px;color:var(--ink-faint);margin-top:6px;line-height:1.45;}
+  .tlp-deps{display:flex;flex-direction:column;gap:2px;max-height:170px;overflow:auto;border:1px solid var(--border-soft);border-radius:10px;padding:4px;}
+  .tlp-ck{display:flex;gap:8px;align-items:flex-start;padding:5px 6px;border-radius:8px;font-size:12.5px;cursor:pointer;}
+  .tlp-ck:hover{background:var(--col-bg);}
+  .tlp-ck em{display:block;font-style:normal;font-size:11px;color:var(--ink-faint);}
+  .tlp-del{margin-top:16px;width:100%;border:1px solid var(--danger-soft);background:transparent;color:var(--danger-text);border-radius:10px;padding:8px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}
+  .tlp-del:hover{background:var(--danger-soft);}
+  .tl-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:30px;}
+  .tl-empty h3{margin:0;font-size:16px;}
+  .tl-empty p{margin:0;max-width:440px;font-size:13px;color:var(--ink-soft);line-height:1.5;}
+  .tl-empty .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px;}
+  .tl-legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:11.5px;color:var(--ink-soft);}
+  .tl-legend span{display:inline-flex;align-items:center;gap:6px;}
+  .tl-legend .tlg{display:inline-block;width:18px;height:10px;border-radius:4px;box-sizing:border-box;}
+  .tlg.kmain{background:var(--accent-soft);border:1.5px solid var(--accent);}
+  .tlg.ksup{background:var(--col-bg);border:1.5px solid var(--ink-soft);}
+  .tlg.pg{background:linear-gradient(90deg,var(--accent) 55%,var(--col-bg) 55%);}
+  .tlg.ar{height:0;border-top:1.5px solid var(--ink-faint);border-radius:0;}
+  .tlg.cr{background:transparent;border:2px solid var(--accent);}
+  .tlg.tg{width:0;height:12px;border-radius:0;border-left:2px dashed var(--danger);}
+  @media(max-width:760px){
+    .tl-modal{width:100vw;height:100vh;border-radius:0;padding:14px 12px 10px;}
+    .tl-left{width:130px;}
+    .tl-panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:58%;}
+    .tl-sp{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){.tl-dot{transition:none;}}
 </style>
 </head>
 <body>
@@ -1646,6 +1761,9 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
       Add to-do
     </button>
 
+    <div class="section-label">Timeline &amp; dependensi <span style="text-transform:none;font-weight:500;color:var(--ink-faint);">(opsional, urutan fase antar workstream)</span></div>
+    <div id="tlSec"><div id="tlSecInfo"></div><button type="button" class="btn-secondary" id="tlOpenBtn">Buat timeline</button></div>
+
     <div class="modal-actions">
       <div style="display:flex;gap:10px;align-items:center;"><button class="btn-delete-text" id="modalDelete" style="visibility:hidden;">Hapus project</button><button type="button" class="btn-secondary" id="modalComments" style="visibility:hidden;">Komentar</button></div>
       <div style="display:flex;gap:8px;">
@@ -1653,6 +1771,38 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
         <button class="btn-primary" id="modalSave">Simpan</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="tlOverlay">
+  <div class="tl-modal" role="dialog" aria-modal="true" aria-labelledby="tlTitle">
+    <div class="tl-head">
+      <div style="min-width:0;"><h2 id="tlTitle">Timeline</h2><div class="tl-sub" id="tlSub"></div></div>
+      <button type="button" class="tl-x" id="tlClose" aria-label="Tutup timeline">&times;</button>
+    </div>
+    <div class="tl-tool">
+      <div class="tl-seg" id="tlZoom" role="group" aria-label="Skala waktu"><button type="button" data-z="s">Padat</button><button type="button" data-z="m">Normal</button><button type="button" data-z="l">Lebar</button></div>
+      <label class="tl-ck"><input type="checkbox" id="tlCrit"> Jalur kritis</label>
+      <span class="tl-sp"></span>
+      <button type="button" class="tl-b" id="tlUndo">Undo</button>
+      <button type="button" class="tl-b" id="tlAddLane">+ Workstream</button>
+      <button type="button" class="tl-b pri" id="tlAddPh">+ Fase</button>
+      <button type="button" class="tl-b" id="tlDel">Hapus timeline</button>
+    </div>
+    <div class="tl-main">
+      <div class="tl-empty" id="tlEmpty" hidden>
+        <h3>Belum ada timeline</h3>
+        <p>Susun pekerjaan jadi fase per workstream, lalu hubungkan urutannya. Geser satu fase dan fase yang menunggunya ikut bergeser.</p>
+        <div class="row" id="tlEmptyBtns"><button type="button" class="tl-b pri" id="tlTpl">Mulai dari contoh: campaign branding</button><button type="button" class="tl-b" id="tlEmptyLane">Mulai kosong</button></div>
+        <p id="tlEmptyRO" hidden>Admin belum menyusun timeline untuk project ini.</p>
+      </div>
+      <div id="tlChart">
+        <div class="tl-left"><div id="tlLeftHd">Workstream</div><div id="tlLeftScroll"><div id="tlLabels"></div></div></div>
+        <div class="tl-scroll" id="tlScroll"><div id="tlHd"></div><div id="tlBody"></div></div>
+      </div>
+      <aside class="tl-panel" id="tlPanel" hidden aria-label="Detail fase"></aside>
+    </div>
+    <div class="tl-legend" id="tlLegend"></div>
   </div>
 </div>
 
@@ -1929,7 +2079,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '0.82';
+const APP_VERSION = '0.84';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -2630,7 +2780,7 @@ function cardHtml(item){
       <div style="text-align:right;"><div class="fin-lab">Net</div><div class="fin-val ${marginClass(f.netPct)}">${fmtRp(f.netProfit, true)}</div><div class="fin-pct ${marginClass(f.netPct)}">${f.netPct.toFixed(0)}% margin</div></div>
     </div>
     ${dvBlockHtml(item)}
-    <div class="card-meta">${timeBadge}${isAdmin && st === 'new' ? `<button type="button" class="card-start" data-start="${item.id}">Mulai</button>` : ''}</div>
+    <div class="card-meta">${timeBadge}${typeof tlChip === 'function' ? tlChip(item) : ''}${isAdmin && st === 'new' ? `<button type="button" class="card-start" data-start="${item.id}">Mulai</button>` : ''}</div>
     ${todoSummary}
   </div>`;
 }
@@ -5611,6 +5761,416 @@ if(isProc) switchView('cost');
     const nc = document.querySelector(`.tm-chip[data-tid="${m.id}"] [data-mv="${b.dataset.mv}"]`); if(nc && !nc.disabled) nc.focus();
   });
 })();
+</script>
+<script>
+/* ===== TIMELINE PROJECT v0.84 =====
+   Data per project Board: item.tlOn (bool), item.tl = {lanes:[{id,name,role}], ph:[{id,name,lane,start,dur,pct,pic,dep:[id]}]}
+   Aturan: dependensi finish-to-start. Fase penerus nggak boleh mulai sebelum semua pendahulunya selesai.
+   Geser satu fase: semua pengikutnya (transitif) ikut bergeser. Perpanjang durasi: pengikut yang bentrok didorong. */
+(function(){
+  const DAY = 86400000, LW = 210, HEAD = 54, BH = 30, GAP = 10, PAD = 12;
+  const MON = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const ROLES = {main:'Utama', amp:'Amplifier', sup:'Pendukung'};
+  const ZOOM = {s:14, m:24, l:38};
+  const gid = id => document.getElementById(id);
+  const dayOf = iso => { const [y,m,d] = String(iso).split('-').map(Number); return Math.round(Date.UTC(y, m-1, d) / DAY); };
+  const isoOf = n => new Date(n * DAY).toISOString().slice(0, 10);
+  const todayD = () => dayOf(todayStr());
+  const fmtD = n => { const d = new Date(n * DAY); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
+  const fmtDY = n => fmtD(n) + ' ' + new Date(n * DAY).getUTCFullYear();
+  const plural = (n, w) => n + ' ' + w;
+
+  let TL = {id:null, sel:null, selLane:null, hist:[], zoom:'m', crit:true, linking:null};
+  try{ const z = localStorage.getItem('bmd-tl-zoom'); if(ZOOM[z]) TL.zoom = z; const c = localStorage.getItem('bmd-tl-crit'); if(c === '0') TL.crit = false; }catch(e){}
+  const item = () => data.find(d => d.id === TL.id);
+  const tlOf = it => { if(!it.tl || typeof it.tl !== 'object') it.tl = {}; if(!Array.isArray(it.tl.lanes)) it.tl.lanes = []; if(!Array.isArray(it.tl.ph)) it.tl.ph = []; it.tl.ph.forEach(p => { if(!Array.isArray(p.dep)) p.dep = []; }); return it.tl; };
+  const dw = () => ZOOM[TL.zoom];
+  const phEnd = p => dayOf(p.start) + Math.max(1, +p.dur || 1);
+
+  /* ---------- graf ---------- */
+  function succMap(ph){ const m = new Map(ph.map(p => [p.id, []])); ph.forEach(p => (p.dep || []).forEach(d => { if(m.has(d)) m.get(d).push(p.id); })); return m; }
+  function followers(ph, id){ const sm = succMap(ph), out = new Set([id]), q = [id]; while(q.length){ const x = q.shift(); (sm.get(x) || []).forEach(s => { if(!out.has(s)){ out.add(s); q.push(s); } }); } return out; }
+  function topo(ph){
+    const by = new Map(ph.map(p => [p.id, p])), indeg = new Map(ph.map(p => [p.id, (p.dep || []).filter(d => by.has(d)).length])), sm = succMap(ph), q = ph.filter(p => !indeg.get(p.id)).map(p => p.id), out = [];
+    while(q.length){ const x = q.shift(); out.push(by.get(x)); (sm.get(x) || []).forEach(s => { indeg.set(s, indeg.get(s) - 1); if(!indeg.get(s)) q.push(s); }); }
+    ph.forEach(p => { if(!out.includes(p)) out.push(p); });
+    return out;
+  }
+  // dorong penerus yang bentrok dengan pendahulunya. Nggak pernah menarik mundur.
+  function pushFwd(tl){
+    const by = new Map(tl.ph.map(p => [p.id, p])); let n = 0;
+    topo(tl.ph).forEach(p => {
+      let need = -Infinity; (p.dep || []).forEach(d => { const q = by.get(d); if(q) need = Math.max(need, phEnd(q)); });
+      if(need > dayOf(p.start)){ p.start = isoOf(need); n++; }
+    });
+    return n;
+  }
+  function moveCascade(tl, id, delta){
+    const set = followers(tl.ph, id), by = new Map(tl.ph.map(p => [p.id, p]));
+    let minD = -Infinity;
+    set.forEach(x => { (by.get(x).dep || []).forEach(d => { if(!set.has(d) && by.has(d)) minD = Math.max(minD, phEnd(by.get(d)) - dayOf(by.get(x).start)); }); });
+    const eff = Math.max(delta, minD);
+    if(eff) set.forEach(x => { const p = by.get(x); p.start = isoOf(dayOf(p.start) + eff); });
+    return {delta: eff, n: set.size - 1, clamped: eff !== delta};
+  }
+  function criticalSet(tl){
+    const ph = tl.ph; if(ph.length < 2) return new Set();
+    const by = new Map(ph.map(p => [p.id, p])), sm = succMap(ph), E = Math.max(...ph.map(phEnd)), lf = new Map(), crit = new Set();
+    topo(ph).slice().reverse().forEach(p => {
+      const ss = sm.get(p.id) || []; lf.set(p.id, ss.length ? Math.min(...ss.map(s => dayOf(by.get(s).start))) : E);
+      if(lf.get(p.id) === phEnd(p) && (ss.length || (p.dep || []).length)) crit.add(p.id);
+    });
+    // tetap hanya yang tersambung ke rantai ketat
+    return crit;
+  }
+
+  /* ---------- riwayat / simpan ---------- */
+  const snap = () => JSON.stringify(tlOf(item()));
+  function commit(before, msg, undoable = true){
+    const it = item(); if(!it) return;
+    if(undoable && before){ TL.hist.push(before); if(TL.hist.length > 40) TL.hist.shift(); }
+    it.tlOn = true; save(data); render();
+    if(msg) toast(msg, 5200, undoable && before ? {label:'Undo', fn:undo} : null);
+  }
+  function undo(){
+    const it = item(); const s = TL.hist.pop(); if(!it || !s) return toast('Nggak ada yang bisa di-undo');
+    it.tl = JSON.parse(s); save(data); render(); toast('Dibatalkan', 1800);
+  }
+
+  /* ---------- model tampilan ---------- */
+  function model(it){
+    const tl = tlOf(it), T = todayD();
+    const ph = tl.ph.map(p => ({...p, s:dayOf(p.start), e:phEnd(p)}));
+    const tgt = /^\d{4}-\d{2}-\d{2}$/.test(it.target || '') ? dayOf(it.target) : null;
+    let lo = ph.length ? Math.min(...ph.map(p => p.s)) : T, hi = ph.length ? Math.max(...ph.map(p => p.e)) : T + 28;
+    lo = Math.min(lo, T) - 3; hi = Math.max(hi, T) + 7;
+    if(tgt != null && tgt <= hi + 60 && tgt >= lo - 30){ lo = Math.min(lo, tgt - 3); hi = Math.max(hi, tgt + 4); }
+    if(hi - lo < 35) hi = lo + 35;
+    // lane layout (pack ke sub-baris)
+    let y = 0; const lanes = tl.lanes.map(l => {
+      const mine = ph.filter(p => p.lane === l.id).sort((a, b) => a.s - b.s || a.e - b.e), rows = [];
+      mine.forEach(p => { let r = rows.findIndex(end => p.s >= end); if(r < 0){ r = rows.length; rows.push(0); } rows[r] = p.e; p.row = r; });
+      const h = PAD * 2 + Math.max(1, rows.length) * BH + (Math.max(1, rows.length) - 1) * GAP;
+      const L = {...l, top:y, h, rows:rows.length, items:mine}; y += h; return L;
+    });
+    const orphans = ph.filter(p => !tl.lanes.some(l => l.id === p.lane));
+    return {tl, ph, lanes, lo, hi, tgt, T, H:y, orphans, by:new Map(ph.map(p => [p.id, p]))};
+  }
+  const X = (M, d) => (d - M.lo) * dw();
+
+  /* ---------- render ---------- */
+  function render(){
+    const it = item(); if(!it) return;
+    const M = model(it), tl = M.tl, W = (M.hi - M.lo) * dw(), crit = TL.crit ? criticalSet(tl) : new Set(), canEdit = isAdmin;
+    const empty = !tl.ph.length && !tl.lanes.length;
+    gid('tlTitle').textContent = it.name;
+    // ringkasan
+    const done = M.ph.filter(p => (+p.pct || 0) >= 100).length;
+    let sub = '';
+    if(M.ph.length){
+      const end = Math.max(...M.ph.map(p => p.e)) - 1, st = Math.min(...M.ph.map(p => p.s));
+      sub = `${plural(M.ph.length, 'fase')} · ${done} selesai · ${fmtD(st)} sampai ${fmtDY(end)}`;
+      if(M.tgt != null){ const diff = M.tgt - end; sub += diff >= 0 ? ` · ${diff} hari sebelum target ${fmtD(M.tgt)}` : ` · lewat target ${fmtD(M.tgt)} ${-diff} hari`; }
+    }else sub = 'Belum ada fase.';
+    const subEl = gid('tlSub'); subEl.textContent = sub; subEl.classList.toggle('late', M.tgt != null && M.ph.length && Math.max(...M.ph.map(p => p.e)) - 1 > M.tgt);
+    gid('tlEmpty').hidden = !empty;
+    gid('tlChart').hidden = empty;
+    ['tlAddPh','tlAddLane','tlDel'].forEach(i => { gid(i).hidden = !canEdit || (i === 'tlDel' && empty); });
+    gid('tlUndo').hidden = !canEdit; gid('tlUndo').disabled = !TL.hist.length;
+    gid('tlEmptyBtns').hidden = !canEdit;
+    gid('tlEmptyRO').hidden = canEdit;
+    document.querySelectorAll('#tlZoom button').forEach(b => b.classList.toggle('on', b.dataset.z === TL.zoom));
+    gid('tlCrit').checked = TL.crit;
+    if(empty){ renderPanel(M); return; }
+
+    // header
+    let hd = `<div class="tl-hd-in" style="width:${W}px;height:${HEAD}px">`;
+    let cur = null;
+    for(let d = M.lo; d < M.hi; d++){
+      const dt = new Date(d * DAY), mi = dt.getUTCFullYear() * 12 + dt.getUTCMonth();
+      if(cur === null || cur.mi !== mi){ if(cur) hd += mCell(cur, d); cur = {mi, from:d, label:MON[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear()}; }
+    }
+    if(cur) hd += mCell(cur, M.hi);
+    function mCell(c, end){ return `<div class="tl-mo" style="left:${(c.from - M.lo) * dw()}px;width:${(end - c.from) * dw()}px"><span>${c.label}</span></div>`; }
+    let weekend = '', weeklines = '';
+    for(let d = M.lo; d < M.hi; d++){
+      const dow = new Date(d * DAY).getUTCDay(), we = dow === 0 || dow === 6, dn = new Date(d * DAY).getUTCDate();
+      const showNum = dw() >= 22 || dow === 1 || dn === 1;
+      hd += `<div class="tl-dy${we ? ' we' : ''}${d === M.T ? ' today' : ''}" style="left:${(d - M.lo) * dw()}px;width:${dw()}px"><span>${showNum ? dn : ''}</span></div>`;
+      if(we) weekend += `<i class="tl-we" style="left:${(d - M.lo) * dw()}px;width:${dw()}px"></i>`;
+      if(dow === 1) weeklines += `<i class="tl-wk" style="left:${(d - M.lo) * dw()}px"></i>`;
+    }
+    hd += '</div>';
+    gid('tlHd').innerHTML = hd;
+
+    // lane labels
+    gid('tlLeftHd').style.height = HEAD + 'px';
+    gid('tlLabels').innerHTML = M.lanes.map(l => `<div class="tl-lab" style="height:${l.h}px" data-lane="${l.id}">
+      <button type="button" class="tl-lab-b ${TL.selLane === l.id ? 'on' : ''}" data-lanebtn="${l.id}" aria-label="Workstream ${esc(l.name)}, ${ROLES[l.role] || ROLES.sup}. ${canEdit ? 'Buka untuk edit' : 'Lihat detail'}">
+        <span class="tl-lab-n">${esc(l.name)}</span><span class="tl-lab-m"><span class="tl-lab-r ${l.role === 'main' ? 'kmain' : l.role}">${ROLES[l.role] || ROLES.sup}</span><span class="tl-lab-c">${l.items.length} fase</span></span></button></div>`).join('');
+
+    // body
+    let b = `<div class="tl-cv" style="width:${W}px;height:${Math.max(M.H, 80) + 30}px">${weekend}${weeklines}`;
+    M.lanes.forEach(l => { b += `<div class="tl-ln" style="top:${l.top}px;height:${l.h}px"></div>`; });
+    b += `<i class="tl-now" style="left:${X(M, M.T) + dw() / 2}px"></i>`;
+    if(M.tgt != null) b += `<i class="tl-tg" style="left:${X(M, M.tgt) + dw()}px"><span>Target ${fmtD(M.tgt)}</span></i>`;
+    // konektor
+    const cy = p => { const L = M.lanes.find(l => l.id === p.lane); return (L ? L.top : 0) + PAD + p.row * (BH + GAP) + BH / 2; };
+    let svg = `<svg class="tl-svg" width="${W}" height="${Math.max(M.H, 80) + 30}" aria-hidden="true"><defs>
+      <marker id="tlAr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--ink-faint)"/></marker>
+      <marker id="tlArC" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker></defs>`;
+    M.ph.forEach(t => { if(M.orphans.includes(t)) return; (t.dep || []).forEach(did => {
+      const p = M.by.get(did); if(!p || M.orphans.includes(p)) return;
+      const x1 = X(M, p.e) - 1, y1 = cy(p), x2 = X(M, t.s) + 1, y2 = cy(t), isC = crit.has(p.id) && crit.has(t.id) && t.s === p.e;
+      let d;
+      if(y1 === y2) d = `M${x1},${y1} H${x2}`;
+      else if(x2 - x1 >= 12) d = `M${x1},${y1} H${x1 + 8} V${y2} H${x2}`;
+      else { const ym = (y1 + y2) / 2 + (y2 > y1 ? 0 : 0); d = `M${x1},${y1} H${x1 + 6} V${ym} H${x2 - 6} V${y2} H${x2}`; }
+      svg += `<path d="${d}" class="tl-ln-d${isC ? ' c' : ''}" marker-end="url(#${isC ? 'tlArC' : 'tlAr'})"/>`;
+    }); });
+    svg += `<path id="tlTemp" class="tl-ln-d tmp" d=""/></svg>`;
+    b += svg;
+    // bar
+    M.lanes.forEach(l => l.items.forEach(p => {
+      const left = X(M, p.s) + 1, width = Math.max(14, (p.e - p.s) * dw() - 2), top = l.top + PAD + p.row * (BH + GAP), pct = Math.max(0, Math.min(100, +p.pct || 0));
+      const isDone = pct >= 100, deps = (p.dep || []).map(d => M.by.get(d)).filter(Boolean);
+      const label = `${p.name}, ${fmtD(p.s)} sampai ${fmtD(p.e - 1)}, progress ${pct} persen${deps.length ? ', menunggu ' + deps.map(x => x.name).join(' dan ') : ''}${crit.has(p.id) ? ', jalur kritis' : ''}`;
+      b += `<div class="tl-bar ${l.role === 'main' ? 'kmain' : 'ksup'}${isDone ? ' done' : ''}${crit.has(p.id) ? ' crit' : ''}${TL.sel === p.id ? ' sel' : ''}${canEdit ? ' ed' : ''}" data-id="${p.id}" tabindex="0" role="button" title="${esc(p.name)} (${fmtD(p.s)} sampai ${fmtD(p.e - 1)})" aria-label="${esc(label)}" style="left:${left}px;top:${top}px;width:${width}px;height:${BH}px">
+        <span class="tl-bn">${isDone ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}${esc(p.name)}</span>
+        ${isDone ? '' : `<i class="tl-pg" style="width:${pct}%"></i>`}
+        ${canEdit ? `<i class="tl-rs" aria-hidden="true"></i><i class="tl-dot" title="Tarik ke fase lain untuk bikin ketergantungan" aria-hidden="true"></i>` : ''}</div>`;
+    }));
+    b += '</div>';
+    gid('tlBody').innerHTML = b;
+    gid('tlLabels').style.height = (Math.max(M.H, 80) + 30) + 'px';
+    renderPanel(M);
+    const L = gid('tlLegend');
+    L.innerHTML = `<span><i class="tlg kmain"></i>Utama</span><span><i class="tlg ksup"></i>Amplifier / pendukung</span><span><i class="tlg pg"></i>Progress</span><span><i class="tlg ar"></i>Menunggu (selesai, baru mulai)</span>${TL.crit ? '<span><i class="tlg cr"></i>Jalur kritis</span>' : ''}<span><i class="tlg tg"></i>Target project</span>`;
+  }
+
+  /* ---------- panel edit ---------- */
+  function renderPanel(M){
+    const P = gid('tlPanel'), canEdit = isAdmin, dis = canEdit ? '' : ' disabled';
+    const p = TL.sel ? M.by.get(TL.sel) : null, lane = TL.selLane ? M.tl.lanes.find(l => l.id === TL.selLane) : null;
+    if(!p && !lane){ P.hidden = true; P.innerHTML = ''; return; }
+    P.hidden = false;
+    if(p){
+      const tl = M.tl, fol = followers(tl.ph, p.id), others = M.ph.filter(o => o.id !== p.id && !fol.has(o.id));
+      const foll = M.ph.filter(o => (o.dep || []).includes(p.id));
+      P.innerHTML = `<div class="tlp-h"><h3>Fase</h3><button type="button" class="tlp-x" data-pclose aria-label="Tutup panel">&times;</button></div>
+      <label class="tlp-l" for="tp_n">Nama fase</label><input id="tp_n" type="text" value="${esc(p.name)}"${dis}>
+      <label class="tlp-l" for="tp_l">Workstream</label><select id="tp_l"${dis}>${tl.lanes.map(l => `<option value="${l.id}"${l.id === p.lane ? ' selected' : ''}>${esc(l.name)} (${ROLES[l.role] || ROLES.sup})</option>`).join('')}</select>
+      <div class="tlp-r"><div><label class="tlp-l" for="tp_s">Mulai</label><input id="tp_s" type="date" value="${p.start}"${dis}></div><div><label class="tlp-l" for="tp_d">Durasi (hari)</label><input id="tp_d" type="number" min="1" max="365" value="${p.e - p.s}"${dis}></div></div>
+      <div class="tlp-info">Selesai ${fmtDY(p.e - 1)}</div>
+      <label class="tlp-l" for="tp_p">Progress: <b id="tp_pv">${Math.round(+p.pct || 0)}</b>%</label><input id="tp_p" type="range" min="0" max="100" step="5" value="${Math.round(+p.pct || 0)}"${dis}>
+      <label class="tlp-l" for="tp_c">PIC</label><input id="tp_c" type="text" value="${esc(p.pic || '')}" placeholder="opsional"${dis}>
+      <div class="tlp-l">Menunggu fase (harus selesai dulu)</div>
+      <div class="tlp-deps">${others.length ? others.map(o => `<label class="tlp-ck"><input type="checkbox" data-dep="${o.id}"${(p.dep || []).includes(o.id) ? ' checked' : ''}${dis}><span>${esc(o.name)}<em>${esc((tl.lanes.find(l => l.id === o.lane) || {}).name || '')}</em></span></label>`).join('') : (M.ph.length > 1 ? '<div class="tlp-info">Fase lain sudah menunggu fase ini, jadi nggak bisa jadi pendahulunya.</div>' : '<div class="tlp-info">Belum ada fase lain.</div>')}</div>
+      ${foll.length ? `<div class="tlp-info">Diikuti oleh: ${foll.map(f => esc(f.name)).join(', ')}</div>` : ''}
+      ${canEdit ? '<button type="button" class="tlp-del" data-pdel>Hapus fase</button>' : ''}`;
+    }else{
+      const n = M.ph.filter(o => o.lane === lane.id).length;
+      P.innerHTML = `<div class="tlp-h"><h3>Workstream</h3><button type="button" class="tlp-x" data-pclose aria-label="Tutup panel">&times;</button></div>
+      <label class="tlp-l" for="tl_n">Nama</label><input id="tl_n" type="text" value="${esc(lane.name)}"${dis}>
+      <label class="tlp-l" for="tl_r">Peran</label><select id="tl_r"${dis}>${Object.keys(ROLES).map(k => `<option value="${k}"${k === lane.role ? ' selected' : ''}>${ROLES[k]}</option>`).join('')}</select>
+      <div class="tlp-info">Utama: pekerjaan inti. Amplifier: konten atau kampanye yang memperkuat yang utama. ${n} fase di workstream ini.</div>
+      ${canEdit ? '<button type="button" class="tlp-del" data-ldel>Hapus workstream</button>' : ''}`;
+    }
+  }
+
+  /* ---------- aksi ---------- */
+  function newId(){ return 'p' + Math.random().toString(36).slice(2, 8); }
+  function addLane(){
+    const it = item(), tl = tlOf(it), before = snap();
+    const l = {id:newId(), name:'Workstream ' + (tl.lanes.length + 1), role:tl.lanes.length ? 'amp' : 'main'};
+    tl.lanes.push(l); TL.sel = null; TL.selLane = l.id; commit(before, null);
+    setTimeout(() => { const i = gid('tl_n'); if(i){ i.focus(); i.select(); } }, 30);
+  }
+  function addPhase(laneId){
+    const it = item(), tl = tlOf(it), before = snap();
+    if(!tl.lanes.length){ tl.lanes.push({id:newId(), name:'Workstream 1', role:'main'}); }
+    const lane = tl.lanes.find(l => l.id === (laneId || TL.selLane)) || tl.lanes[0];
+    const mine = tl.ph.filter(p => p.lane === lane.id);
+    const start = mine.length ? Math.max(...mine.map(phEnd)) : Math.max(todayD(), 0);
+    const p = {id:newId(), name:'Fase baru', lane:lane.id, start:isoOf(start), dur:5, pct:0, pic:'', dep:[]};
+    tl.ph.push(p); TL.sel = p.id; TL.selLane = null; commit(before, null);
+    setTimeout(() => { const i = gid('tp_n'); if(i){ i.focus(); i.select(); } }, 30);
+  }
+  function template(){
+    const it = item(), tl = tlOf(it), before = snap();
+    const A = newId(), B = newId(); tl.lanes = [{id:A, name:'Website revamp', role:'main'}, {id:B, name:'Konten socmed', role:'amp'}];
+    const mk = (k, name, lane, dur, dep) => ({id:'t' + k, name, lane, start:todayStr(), dur, pct:0, pic:'', dep});
+    tl.ph = [
+      mk(1, 'Brief & strategi', A, 5, []), mk(2, 'Wireframe & sitemap', A, 7, ['t1']), mk(3, 'Desain visual', A, 10, ['t2']),
+      mk(4, 'Development', A, 15, ['t3']), mk(5, 'QA & revisi', A, 5, ['t4']), mk(6, 'Launch website', A, 1, ['t5']),
+      mk(7, 'Pilar konten & kalender', B, 5, ['t1']), mk(8, 'Produksi aset teaser', B, 8, ['t3']), mk(9, 'Teaser pra-launch', B, 7, ['t8']),
+      mk(10, 'Konten launch', B, 3, ['t6']), mk(11, 'Amplifikasi & ads', B, 14, ['t10']), mk(12, 'Laporan performa', B, 3, ['t11'])];
+    tl.ph.forEach(p => { p.id = p.id + Math.random().toString(36).slice(2, 4); }); // id unik, dep dipetakan ulang
+    const map = {}; ['t1','t2','t3','t4','t5','t6','t7','t8','t9','t10','t11','t12'].forEach((k, i) => map[k] = tl.ph[i].id);
+    tl.ph.forEach(p => { p.dep = p.dep.map(d => map[d]); });
+    pushFwd(tl); TL.sel = null; TL.selLane = null; commit(before, 'Contoh dimuat. Geser fase pertama untuk menggeser semuanya.');
+  }
+  function removeTimeline(){
+    askConfirm('Hapus timeline?', 'Semua fase dan ketergantungan di project ini akan dihapus.', () => {
+      const it = item(); const before = snap(); it.tl = {lanes:[], ph:[]}; it.tlOn = false; TL.sel = null; TL.selLane = null; save(data); TL.hist.push(before); render(); toast('Timeline dihapus', 5200, {label:'Undo', fn:() => { it.tlOn = true; undo(); }});
+    });
+  }
+  function delPhase(id){
+    const it = item(), tl = tlOf(it), before = snap(), p = tl.ph.find(x => x.id === id); if(!p) return;
+    tl.ph = tl.ph.filter(x => x.id !== id); tl.ph.forEach(x => { x.dep = (x.dep || []).filter(d => d !== id); });
+    TL.sel = null; commit(before, `"${p.name}" dihapus`);
+  }
+  function delLane(id){
+    const it = item(), tl = tlOf(it), l = tl.lanes.find(x => x.id === id); if(!l) return;
+    const n = tl.ph.filter(p => p.lane === id).length;
+    askConfirm('Hapus workstream?', n ? `"${l.name}" dan ${n} fasenya akan dihapus.` : `"${l.name}" akan dihapus.`, () => {
+      const before = snap(); const gone = new Set(tl.ph.filter(p => p.lane === id).map(p => p.id));
+      tl.lanes = tl.lanes.filter(x => x.id !== id); tl.ph = tl.ph.filter(p => p.lane !== id); tl.ph.forEach(x => { x.dep = (x.dep || []).filter(d => !gone.has(d)); });
+      TL.selLane = null; commit(before, `"${l.name}" dihapus`);
+    });
+  }
+  function addDep(fromId, toId){
+    const it = item(), tl = tlOf(it), a = tl.ph.find(p => p.id === fromId), b = tl.ph.find(p => p.id === toId);
+    if(!a || !b || a === b) return;
+    if((b.dep || []).includes(fromId)) return toast('Ketergantungan itu sudah ada');
+    if(followers(tl.ph, toId).has(fromId)) return toast('Nggak bisa: bikin lingkaran (A menunggu B, B menunggu A)');
+    const before = snap(); b.dep.push(fromId); const n = pushFwd(tl);
+    commit(before, `"${b.name}" sekarang menunggu "${a.name}"${n ? ` · ${n} fase digeser` : ''}`);
+  }
+
+  /* ---------- drag ---------- */
+  function startDrag(e, kind, id){
+    const it = item(), x0 = e.clientX, before = snap(); let moved = false, last = 0, info = null; TL.drag = kind !== 'link';
+    const base = JSON.parse(before);
+    if(kind === 'link'){
+      const M = model(it), p = M.by.get(id), L = M.lanes.find(l => l.id === p.lane);
+      const sx = X(M, p.e) - 1, sy = (L ? L.top : 0) + PAD + p.row * (BH + GAP) + BH / 2, cv = gid('tlBody').querySelector('.tl-cv').getBoundingClientRect();
+      const mv = ev => { moved = true; const tp = gid('tlTemp'); if(tp) tp.setAttribute('d', `M${sx},${sy} L${ev.clientX - cv.left},${ev.clientY - cv.top}`); document.querySelectorAll('.tl-bar.drop').forEach(x => x.classList.remove('drop')); const el = document.elementFromPoint(ev.clientX, ev.clientY), bar = el && el.closest && el.closest('.tl-bar'); if(bar && bar.dataset.id !== id) bar.classList.add('drop'); };
+      const up = ev => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); const tp = gid('tlTemp'); if(tp) tp.setAttribute('d', ''); document.querySelectorAll('.tl-bar.drop').forEach(x => x.classList.remove('drop')); const el = document.elementFromPoint(ev.clientX, ev.clientY), bar = el && el.closest && el.closest('.tl-bar'); if(moved && bar && bar.dataset.id !== id) addDep(id, bar.dataset.id); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); return;
+    }
+    const mv = ev => {
+      if(Math.abs(ev.clientX - x0) > 3) moved = true; if(!moved) return;
+      const d = Math.round((ev.clientX - x0) / dw()); if(d === last) return; last = d;
+      it.tl = JSON.parse(before); const tl = tlOf(it), p = tl.ph.find(x => x.id === id);
+      if(kind === 'move') info = moveCascade(tl, id, d);
+      else { p.dur = Math.max(1, (+p.dur || 1) + d); info = {delta:d, n:pushFwd(tl)}; }
+      render();
+    };
+    const up = ev => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('keydown', esc2, true); TL.drag = false;
+      if(!moved || !last){ it.tl = base; TL.sel = id; TL.selLane = null; render(); return; }
+      const p = tlOf(it).ph.find(x => x.id === id);
+      TL.hist.push(before); save(data); render();
+      const dd = info && info.delta;
+      toast(kind === 'move' ? `"${p.name}" ${dd > 0 ? 'maju' : 'mundur'} ${Math.abs(dd)} hari${info.n ? ` · ${info.n} fase pengikut ikut` : ''}${info.clamped ? ' (mentok di fase pendahulunya)' : ''}` : `Durasi "${p.name}" jadi ${p.dur} hari${info && info.n ? ` · ${info.n} fase didorong` : ''}`, 5200, {label:'Undo', fn:undo});
+    };
+    const esc2 = ev => { if(ev.key === 'Escape'){ ev.stopPropagation(); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('keydown', esc2, true); TL.drag = false; it.tl = base; render(); } };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('keydown', esc2, true);
+  }
+
+  /* ---------- buka / tutup ---------- */
+  function open(id){
+    const it = data.find(d => d.id === id); if(!it) return;
+    TL.id = id; TL.sel = null; TL.selLane = null; TL.hist = []; tlOf(it);
+    gid('tlOverlay').classList.add('show'); render();
+    const sc = gid('tlScroll'), M = model(it); sc.scrollLeft = Math.max(0, X(M, Math.min(M.T, M.ph.length ? M.ph[0].s : M.T)) - 40); sc.scrollTop = 0;
+    setTimeout(() => gid('tlClose').focus(), 40);
+  }
+  function close(){ gid('tlOverlay').classList.remove('show'); TL.id = null; renderAll(); if(typeof tlSyncModal === 'function') tlSyncModal(); }
+  window.openTimeline = open;
+
+  /* ---------- event ---------- */
+  const body = gid('tlBody');
+  body.addEventListener('pointerdown', e => {
+    if(e.button !== 0) return;
+    const bar = e.target.closest('.tl-bar'); if(!bar){ if(TL.sel || TL.selLane){ TL.sel = null; TL.selLane = null; render(); } return; }
+    const id = bar.dataset.id;
+    if(!isAdmin){ TL.sel = id; TL.selLane = null; render(); return; }
+    e.preventDefault();
+    startDrag(e, e.target.closest('.tl-dot') ? 'link' : e.target.closest('.tl-rs') ? 'resize' : 'move', id);
+  });
+  body.addEventListener('keydown', e => {
+    const bar = e.target.closest('.tl-bar'); if(!bar) return; const id = bar.dataset.id;
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); TL.sel = id; TL.selLane = null; render(); const b = body.querySelector(`.tl-bar[data-id="${id}"]`); if(b) b.focus(); return; }
+    if(!isAdmin || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault(); const it = item(), tl = tlOf(it), before = snap(), d = e.key === 'ArrowRight' ? 1 : -1;
+    if(e.shiftKey){ const p = tl.ph.find(x => x.id === id); p.dur = Math.max(1, (+p.dur || 1) + d); pushFwd(tl); }
+    else moveCascade(tl, id, d);
+    TL.hist.push(before); save(data); render(); const b = body.querySelector(`.tl-bar[data-id="${id}"]`); if(b) b.focus();
+  });
+  gid('tlLabels').addEventListener('click', e => { const b = e.target.closest('[data-lanebtn]'); if(!b) return; TL.selLane = b.dataset.lanebtn; TL.sel = null; render(); });
+  gid('tlScroll').addEventListener('scroll', () => { gid('tlLeftScroll').scrollTop = gid('tlScroll').scrollTop; });
+  gid('tlClose').onclick = close;
+  gid('tlOverlay').addEventListener('pointerdown', e => { if(e.target === gid('tlOverlay')) close(); });
+  gid('tlUndo').onclick = undo;
+  gid('tlAddPh').onclick = () => addPhase();
+  gid('tlAddLane').onclick = addLane;
+  gid('tlDel').onclick = removeTimeline;
+  gid('tlTpl').onclick = template;
+  gid('tlEmptyLane').onclick = addLane;
+  gid('tlCrit').onchange = e => { TL.crit = e.target.checked; try{ localStorage.setItem('bmd-tl-crit', TL.crit ? '1' : '0'); }catch(_){} render(); };
+  gid('tlZoom').addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if(!b) return; TL.zoom = b.dataset.z; try{ localStorage.setItem('bmd-tl-zoom', TL.zoom); }catch(_){} render(); });
+  gid('tlPanel').addEventListener('click', e => {
+    if(e.target.closest('[data-pclose]')){ TL.sel = null; TL.selLane = null; render(); }
+    else if(e.target.closest('[data-pdel]')) delPhase(TL.sel);
+    else if(e.target.closest('[data-ldel]')) delLane(TL.selLane);
+  });
+  gid('tlPanel').addEventListener('input', e => { if(e.target.id === 'tp_p') gid('tp_pv').textContent = e.target.value; });
+  gid('tlPanel').addEventListener('change', e => {
+    if(!isAdmin) return; const it = item(), tl = tlOf(it), el = e.target, before = snap(); let msg = null;
+    const p = TL.sel && tl.ph.find(x => x.id === TL.sel), lane = TL.selLane && tl.lanes.find(x => x.id === TL.selLane);
+    if(p){
+      if(el.id === 'tp_n') p.name = el.value.trim() || 'Fase tanpa nama';
+      else if(el.id === 'tp_l') p.lane = el.value;
+      else if(el.id === 'tp_p') p.pct = +el.value;
+      else if(el.id === 'tp_c') p.pic = el.value.trim();
+      else if(el.id === 'tp_d'){ p.dur = Math.max(1, Math.min(365, Math.round(+el.value) || 1)); const n = pushFwd(tl); if(n) msg = `${n} fase pengikut didorong`; }
+      else if(el.id === 'tp_s' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)){
+        const by = new Map(tl.ph.map(x => [x.id, x])); let need = -Infinity; (p.dep || []).forEach(d => { const q = by.get(d); if(q) need = Math.max(need, phEnd(q)); });
+        let s = dayOf(el.value); if(s < need){ s = need; msg = `Mulai dimajukan ke ${fmtD(need)}, menunggu fase pendahulunya`; }
+        p.start = isoOf(s); const n = pushFwd(tl); if(n) msg = (msg ? msg + ' · ' : '') + `${n} fase pengikut didorong`;
+      }
+      else if(el.dataset.dep){
+        const set = new Set(p.dep || []); el.checked ? set.add(el.dataset.dep) : set.delete(el.dataset.dep); p.dep = [...set];
+        const n = pushFwd(tl); if(n) msg = `${n} fase digeser agar urutannya benar`;
+      }
+    }else if(lane){
+      if(el.id === 'tl_n') lane.name = el.value.trim() || 'Workstream';
+      else if(el.id === 'tl_r') lane.role = el.value;
+    }
+    commit(before, msg);
+    if(p){ const f = gid('tlPanel').querySelector('#' + (el.id || 'tp_n')); if(f && el.id) f.focus(); }
+  });
+  window.addEventListener('keydown', e => {
+    if(!gid('tlOverlay').classList.contains('show') || TL.drag) return;
+    if(e.key === 'Escape'){ e.stopImmediatePropagation(); e.preventDefault(); if(TL.sel || TL.selLane){ TL.sel = null; TL.selLane = null; render(); } else close(); }
+    else if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && isAdmin && !/INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))){ e.preventDefault(); undo(); }
+  }, true);
+  document.addEventListener('click', e => { const b = e.target.closest('[data-tl]'); if(!b) return; e.stopPropagation(); e.preventDefault(); open(b.dataset.tl); }, true);
+
+  /* ---------- kait ke modal project dan kartu ---------- */
+  window.tlChip = function(it){
+    if(!it.tlOn || !it.tl || !Array.isArray(it.tl.ph) || !it.tl.ph.length) return '';
+    const n = it.tl.ph.length, done = it.tl.ph.filter(p => (+p.pct || 0) >= 100).length;
+    return `<button type="button" class="card-tl" data-tl="${it.id}" title="Buka timeline project" aria-label="Buka timeline, ${done} dari ${n} fase selesai"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M8 12h12M4 17h7"/></svg>Timeline ${done}/${n}</button>`;
+  };
+  window.tlSyncModal = function(){
+    const box = gid('tlSec'); if(!box) return;
+    const it = editingId ? data.find(d => d.id === editingId) : null;
+    const info = gid('tlSecInfo'), btn = gid('tlOpenBtn');
+    if(!it){ info.textContent = 'Simpan project dulu, baru timeline bisa dibuat.'; btn.hidden = true; return; }
+    const n = it.tlOn && it.tl && it.tl.ph ? it.tl.ph.length : 0, l = it.tlOn && it.tl && it.tl.lanes ? it.tl.lanes.length : 0;
+    if(!isAdmin && !n){ box.hidden = true; return; }
+    box.hidden = false; btn.hidden = false;
+    info.textContent = n ? `${n} fase di ${l} workstream.` : 'Susun fase per workstream dan hubungkan urutannya, misal website revamp sebagai utama dan konten socmed sebagai amplifier.';
+    btn.textContent = n ? (isAdmin ? 'Buka timeline' : 'Lihat timeline') : 'Buat timeline';
+  };
+  gid('tlOpenBtn').onclick = () => { if(editingId) open(editingId); };
+  const _om = openModal; openModal = function(id){ _om(id); tlSyncModal(); };
+  renderAll();
+})();
+
 </script>
 </body>
 </html>
