@@ -1473,6 +1473,23 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
   }
   /* v0.95 hairline icons: garis tipis seragam untuk semua ikon stroke (ring progress stroke 7 tidak ikut) */
   svg[stroke-width]:not([stroke-width="7"]),svg [stroke-width]:not([stroke-width="7"]){stroke-width:1.3px;stroke-linecap:round;stroke-linejoin:round;}
+  /* v0.96 resep dari Liquid Glass UI (MIT, github.com/bilalgursen/liquid-glass): tint 0.85 putih / 0.62 abu gelap, blur 3px, saturasi 1.5x, hairline putih hanya di dark, bayangan dua lapis, tombol membesar saat disentuh dan ditekan, tarik = melar seperti gel */
+  :root{--lg-card-tint:rgba(255,255,255,.85);--lg-card-blur:3px;}
+  :root[data-theme="dark"]{--lg-card-tint:rgba(40,40,40,.62);}
+  .modal,.confirm,.tl-panel,.pg-pop{
+    background:var(--lg-card-tint) !important;
+    -webkit-backdrop-filter:blur(var(--lg-card-blur)) saturate(1.5);backdrop-filter:blur(var(--lg-card-blur)) saturate(1.5);
+    border:1px solid transparent !important;
+    box-shadow:0 1px 2px rgba(0,0,0,.06),0 18px 44px -14px rgba(0,0,0,.28),0 4px 12px -6px rgba(0,0,0,.12) !important;
+  }
+  :root[data-theme="dark"] .modal,:root[data-theme="dark"] .confirm,:root[data-theme="dark"] .tl-panel,:root[data-theme="dark"] .pg-pop{
+    border-color:rgba(255,255,255,.45) !important;
+    box-shadow:0 0 0 1px rgba(0,0,0,.17),0 18px 44px -14px rgba(0,0,0,.7),0 4px 12px -6px rgba(0,0,0,.4) !important;
+  }
+  .modal::before,.confirm::before,.tl-panel::before{opacity:.35;}
+  html.lg-refract .modal,html.lg-refract .confirm,html.lg-refract .tl-panel{-webkit-backdrop-filter:blur(var(--lg-card-blur)) saturate(1.5);backdrop-filter:blur(var(--lg-card-blur)) saturate(1.5);}
+  :root[data-theme="dark"] .btn-secondary,:root[data-theme="dark"] .theme-btn,:root[data-theme="dark"] #inboxBtn{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.10);}
+  html.lg-spring .btn-new,html.lg-spring .btn-primary,html.lg-spring .btn-secondary,html.lg-spring .theme-btn,html.lg-spring #inboxBtn,html.lg-spring .btn-danger{transition:box-shadow .25s ease,background .2s ease,color .2s ease,border-color .2s ease;will-change:transform;touch-action:manipulation;}
 </style>
 </head>
 <body>
@@ -2231,7 +2248,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '0.95';
+const APP_VERSION = '0.96';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -6333,5 +6350,33 @@ if(isProc) switchView('cost');
 </filter><filter id="lgWarp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <script>try{if(window.chrome&&!/Mobi|Android/i.test(navigator.userAgent))document.documentElement.classList.add('lg-refract')}catch(e){}</script>
 <script>try{document.addEventListener('pointermove',function(e){var b=e.target.closest&&e.target.closest('.btn-new,.btn-primary,.btn-secondary,.theme-btn,.btn-danger');if(!b)return;var r=b.getBoundingClientRect();b.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');b.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%')},{passive:true})}catch(e){}</script>
+<script>
+/* spring tombol ala Liquid Glass UI: swell saat hover (zeta .42), membesar saat ditekan, tarik = ikut dan melar, lepas = berayun balik */
+(function(){try{
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  document.documentElement.classList.add('lg-spring');
+  var SEL='.btn-new,.btn-primary,.btn-secondary,.theme-btn,#inboxBtn,.btn-danger';
+  var W0=26,Z=.42,K=W0*W0,C=2*Z*W0,st=new WeakMap(),run=new Set(),raf=0,drag=null;
+  function S(el){var s=st.get(el);if(!s){s={x:0,y:0,vx:0,vy:0,k:1,vk:0,tx:0,ty:0,tk:1,sx:1,hover:false,down:false};st.set(el,s)}return s}
+  function tick(t){var dt=Math.min(.032,(t-(tick.t||t))/1000||.016);tick.t=t;
+    run.forEach(function(el){var s=S(el);
+      var ax=K*(s.tx-s.x)-C*s.vx,ay=K*(s.ty-s.y)-C*s.vy,ak=K*(s.tk-s.k)-C*s.vk;
+      s.vx+=ax*dt;s.vy+=ay*dt;s.vk+=ak*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.k+=s.vk*dt;
+      var d=Math.hypot(s.x,s.y),a=Math.atan2(s.y,s.x),str=1+Math.min(d/90,.28);
+      var r=drag&&drag.el===el;
+      el.style.transform='translate('+s.x.toFixed(2)+'px,'+s.y.toFixed(2)+'px)'+(r&&d>1?' rotate('+a+'rad) scale('+(s.k*str).toFixed(3)+','+(s.k/Math.sqrt(str)).toFixed(3)+') rotate('+(-a)+'rad)':' scale('+s.k.toFixed(3)+')');
+      if(Math.abs(s.vx)+Math.abs(s.vy)+Math.abs(s.vk)<.02&&Math.abs(s.x-s.tx)+Math.abs(s.y-s.ty)+Math.abs(s.k-s.tk)<.002&&!s.hover&&!s.down){s.x=s.y=0;s.k=1;el.style.transform='';run.delete(el)}
+    });
+    raf=run.size?requestAnimationFrame(tick):0;if(!raf)tick.t=0}
+  function go(el){run.add(el);if(!raf)raf=requestAnimationFrame(tick)}
+  function tg(el){var s=S(el);s.tk=s.down?1.1:(s.hover?1.06:1);if(!s.down){s.tx=0;s.ty=0}go(el)}
+  document.addEventListener('pointerover',function(e){var b=e.target.closest&&e.target.closest(SEL);if(!b||e.pointerType==='touch')return;var s=S(b);if(s.hover)return;s.hover=true;tg(b)},true);
+  document.addEventListener('pointerout',function(e){var b=e.target.closest&&e.target.closest(SEL);if(!b||b.contains(e.relatedTarget))return;var s=S(b);s.hover=false;if(!s.down)tg(b)},true);
+  document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest(SEL);if(!b||e.button>0||b.disabled)return;var s=S(b);s.down=true;drag={el:b,x:e.clientX,y:e.clientY};tg(b)},true);
+  document.addEventListener('pointermove',function(e){if(!drag)return;var s=S(drag.el);var dx=e.clientX-drag.x,dy=e.clientY-drag.y,d=Math.hypot(dx,dy);if(d<4)return;var m=Math.min(d,140)*.22/d;s.tx=dx*m;s.ty=dy*m;go(drag.el)},true);
+  function up(){if(!drag)return;var el=drag.el,s=S(el);s.down=false;drag=null;tg(el)}
+  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+}catch(e){}})();
+</script>
 </body>
 </html>
