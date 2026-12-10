@@ -1490,6 +1490,79 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
   html.lg-refract .modal,html.lg-refract .confirm,html.lg-refract .tl-panel{-webkit-backdrop-filter:blur(var(--lg-card-blur)) saturate(1.5);backdrop-filter:blur(var(--lg-card-blur)) saturate(1.5);}
   :root[data-theme="dark"] .btn-secondary,:root[data-theme="dark"] .theme-btn,:root[data-theme="dark"] #inboxBtn{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.10);}
   html.lg-spring .btn-new,html.lg-spring .btn-primary,html.lg-spring .btn-secondary,html.lg-spring .theme-btn,html.lg-spring #inboxBtn,html.lg-spring .btn-danger{transition:box-shadow .25s ease,background .2s ease,color .2s ease,border-color .2s ease;will-change:transform;touch-action:manipulation;}
+  /* v0.98 filter Target dropdown + background lebih bersih */
+  #bauFilterPanel{display:none !important;}
+  #bauMobileFilterBtn{display:none !important;}
+  #bauFilterRow{margin-top:2px;}
+  @media(max-width:900px){.app{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}}
+  .dd-grp{padding:8px 10px 4px;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--ink-faint);position:sticky;top:-6px;background:var(--card);z-index:1;}
+  #bauFilterRow .dd-menu{min-width:220px;}
+  /* background: satu hue brand, tanpa ungu atau biru */
+  :root{--gl-bg:radial-gradient(900px 520px at 0% -10%,rgba(124,20,66,.07),transparent 72%),radial-gradient(780px 460px at 100% -8%,rgba(247,170,80,.08),transparent 72%);}
+  :root[data-theme="dark"]{--gl-bg:radial-gradient(900px 520px at 0% -12%,rgba(192,66,111,.16),transparent 72%),radial-gradient(700px 420px at 100% -10%,rgba(244,162,92,.05),transparent 72%);}
+  .main,:root[data-theme="dark"] .main{background-image:none;}
+  .sidebar,:root[data-theme="dark"] .sidebar{background-image:none;}
+
+  /* v0.99: timeline terinspirasi tool PM (Linear/Waypoint): panel ringkasan, label persen, tooltip drag */
+  .tl-main .tl-panel{position:static;flex:none;width:300px;top:auto;right:auto;bottom:auto;border-radius:0;border:0;border-left:1px solid var(--border);box-shadow:none;padding:16px 16px 14px;background:var(--card) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
+  .tl-main .tl-panel::before{display:none;}
+  .tl-bp{margin-left:auto;padding-left:8px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;opacity:.72;position:relative;z-index:1;flex:none;}
+  .tl-selrow{position:absolute;left:0;right:0;background:var(--accent-soft);opacity:.45;z-index:1;pointer-events:none;}
+  .tl-tip{position:absolute;z-index:9;pointer-events:none;background:var(--ink);color:var(--card);font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;white-space:nowrap;box-shadow:0 6px 16px -6px rgba(0,0,0,.4);}
+  .tl-hint{margin-left:auto;color:var(--ink-faint);}
+  .tlp-h{justify-content:space-between;margin-bottom:10px;}
+  .tlp-back{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--ink-soft);font:inherit;font-size:12.5px;font-weight:700;padding:5px 8px 5px 4px;border-radius:8px;cursor:pointer;}
+  .tlp-back:hover{background:var(--col-bg);color:var(--ink);}
+  .tlp-bm{display:none;}
+  .tlp-nav{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
+  .tlp-nav button{border:0;background:transparent;color:var(--ink-soft);font-size:18px;line-height:1;width:26px;height:26px;border-radius:8px;cursor:pointer;}
+  .tlp-nav button:hover:not(:disabled){background:var(--col-bg);color:var(--ink);}
+  .tlp-nav button:disabled{opacity:.3;cursor:default;}
+  .tlp-chip{display:inline-flex;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--col-bg);color:var(--ink-soft);margin-bottom:2px;}
+  .tlp-chip.ok{background:var(--accent-soft);color:var(--accent-text);}
+  .tlp-chip.bad{background:var(--danger-soft);color:var(--danger-text);}
+  .tlp-chip.warn{background:var(--warn-soft,#fbefd5);color:var(--warn-text,#8a5a00);}
+  .tlp-st{display:flex;gap:4px;align-items:center;}
+  .tlp-st input{min-width:0;flex:1;}
+  .tlp-sb{display:inline-flex;flex-direction:column;gap:2px;}
+  .tlp-sb button{border:1px solid var(--border);background:var(--card);color:var(--ink-soft);width:22px;height:17px;border-radius:6px;font-size:13px;line-height:1;cursor:pointer;padding:0;}
+  .tlp-sb button:hover{background:var(--col-bg);color:var(--ink);}
+  .tlo-t{font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;}
+  .tlo-big{display:flex;align-items:baseline;gap:8px;}
+  .tlo-big b{font-size:34px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  .tlo-big span{font-size:13px;color:var(--ink-soft);}
+  .tlo-bar{height:6px;border-radius:99px;background:var(--col-bg);margin:10px 0 14px;overflow:hidden;}
+  .tlo-bar i{display:block;height:100%;background:var(--accent);border-radius:99px;}
+  .tlo-g{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+  .tlo-g>div{padding:9px 12px;border-right:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);}
+  .tlo-g>div:nth-child(2n){border-right:0;}
+  .tlo-g>div:nth-child(n+3){border-bottom:0;}
+  .tlo-g b{display:block;font-size:19px;font-variant-numeric:tabular-nums;}
+  .tlo-g span{font-size:11.5px;color:var(--ink-soft);}
+  .tlo-g .bad b{color:var(--danger-text);}
+  .tlo-h{display:flex;align-items:center;gap:6px;margin:18px 0 6px;font-size:12px;font-weight:700;color:var(--ink-soft);}
+  .tlo-h em{font-style:normal;font-weight:700;font-size:11px;color:var(--ink-faint);}
+  .tlo-r{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;border:0;background:transparent;font:inherit;color:var(--ink);padding:7px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:9px;cursor:pointer;}
+  .tlo-r:hover{background:var(--col-bg);}
+  .tlo-n{font-size:12.5px;font-weight:700;}
+  .tlo-s{font-size:11.5px;color:var(--ink-soft);}
+  .tlo-r.bad .tlo-s{color:var(--danger-text);}
+  .tlo-ok{font-size:12.5px;color:var(--ink-soft);}
+  .tlo-w{display:grid;grid-template-columns:minmax(0,96px) 1fr 30px;align-items:center;gap:8px;font-size:12px;padding:3px 0;}
+  .tlo-w span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tlo-w i{height:6px;border-radius:99px;background:var(--col-bg);overflow:hidden;display:block;}
+  .tlo-w u{display:block;height:100%;background:var(--ink-soft);border-radius:99px;}
+  .tlo-w b{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-soft);font-size:11.5px;}
+  .tlo-fx{margin-top:16px;font-size:11.5px;color:var(--ink-faint);line-height:1.45;}
+  @media(max-width:900px){.tl-main .tl-panel{width:260px;}}
+  @media(max-width:760px){
+    .tl-main .tl-panel{position:absolute;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:58%;border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 32px -12px rgba(28,27,24,.35);}
+    .tl-main .tl-panel.ov{display:none;}
+    .tlp-bd{display:none;}.tlp-bm{display:inline;}
+    .tl-hint{display:none;}
+  }
+  :root[data-theme="dark"] .tl-main .tl-panel{box-shadow:none !important;border:0 !important;border-left:1px solid var(--border) !important;}
+  @media(max-width:760px){:root[data-theme="dark"] .tl-main .tl-panel{border:1px solid var(--border) !important;box-shadow:0 12px 32px -12px rgba(0,0,0,.6) !important;}}
 </style>
 </head>
 <body>
@@ -1729,6 +1802,34 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
         </button>
       </div>
 
+      <div class="filter-row" id="bauFilterRow">
+        <div class="dd" id="ddBauMonth">
+          <button type="button" class="dd-trigger" data-dd="ddBauMonth" aria-haspopup="true" aria-expanded="false"><span class="dd-k">Bulan</span><span class="dd-v" id="ddBauMonthVal">Semua</span><svg class="dd-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="dd-menu" id="bauDDMonth"></div>
+        </div>
+        <div class="dd" id="ddBauBU">
+          <button type="button" class="dd-trigger" data-dd="ddBauBU" aria-haspopup="true" aria-expanded="false"><span class="dd-k">Business unit</span><span class="dd-v" id="ddBauBUVal">Semua</span><svg class="dd-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="dd-menu" id="bauDDBU"></div>
+        </div>
+        <div class="dd" id="ddBauBrand">
+          <button type="button" class="dd-trigger" data-dd="ddBauBrand" aria-haspopup="true" aria-expanded="false"><span class="dd-k">Brand</span><span class="dd-v" id="ddBauBrandVal">Semua</span><svg class="dd-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="dd-menu" id="bauDDBrand"></div>
+        </div>
+        <div class="dd" id="ddBauScope">
+          <button type="button" class="dd-trigger" data-dd="ddBauScope" aria-haspopup="true" aria-expanded="false"><span class="dd-k">Scope</span><span class="dd-v" id="ddBauScopeVal">Semua</span><svg class="dd-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="dd-menu" id="bauDDScope"></div>
+        </div>
+        <div class="dd" id="ddBauMetric">
+          <button type="button" class="dd-trigger" data-dd="ddBauMetric" aria-haspopup="true" aria-expanded="false"><span class="dd-k">Metric</span><span class="dd-v" id="ddBauMetricVal">Semua</span><svg class="dd-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="dd-menu" id="bauDDMetric"></div>
+        </div>
+        <div class="dd" id="ddBauAch">
+          <button type="button" class="dd-trigger" data-dd="ddBauAch" aria-haspopup="true" aria-expanded="false"><span class="dd-k">Status capaian</span><span class="dd-v" id="ddBauAchVal">Semua</span><svg class="dd-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="dd-menu" id="bauDDAch"></div>
+        </div>
+        <button type="button" class="dd-reset" id="bauClearAll" style="display:none;">Reset</button>
+      </div>
+
       <div class="statbar" id="bauStatBar"></div>
 
       <div class="bau-legend" id="bauLegend">
@@ -1951,6 +2052,7 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
     </div>
     <div class="tl-tool">
       <div class="tl-seg" id="tlZoom" role="group" aria-label="Skala waktu"><button type="button" data-z="s">Padat</button><button type="button" data-z="m">Normal</button><button type="button" data-z="l">Lebar</button></div>
+      <button type="button" class="tl-b" id="tlToday">Hari ini</button>
       <label class="tl-ck"><input type="checkbox" id="tlCrit"> Jalur kritis</label>
       <span class="tl-sp"></span>
       <button type="button" class="tl-b" id="tlUndo">Undo</button>
@@ -2248,7 +2350,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '0.97';
+const APP_VERSION = '0.99';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -4687,7 +4789,7 @@ function switchView(view){
   document.getElementById('teamView').style.display = view === 'team' ? 'flex' : 'none';
   document.getElementById('costView').style.display = view === 'cost' ? 'flex' : 'none';
   document.getElementById('boardFilterPanel').style.display = (view === 'board' || view === 'tasks') ? '' : 'none';
-  document.getElementById('bauFilterPanel').style.display = view === 'bau' ? 'block' : 'none';
+  document.getElementById('bauFilterPanel').style.display = 'none';
   if(view === 'board'){ boardKeys = new Set(); numPrev.board = {}; statSig = ''; renderAll(); }
   if(view === 'bau') renderBauAll();
   if(view === 'tasks') renderTasks();
@@ -4974,8 +5076,43 @@ function bauDeleteUndo(id){
     saveBau(bauData); renderBauAll(); renderAll(); toast('Baris Target dikembalikan');
   }});
 }
+
+/* v0.98 filter Target jadi dropdown (pola sama dengan Board), sidebar tidak lagi memuat daftar panjang */
+function renderBauDD(){
+  const rows = bauView().rows;
+  const ymSet = new Set(); rows.forEach(l => bauSlots(l).forEach(k => ymSet.add(k)));
+  const months = Array.from(ymSet).sort();
+  const cnt = {bu:{}, brand:{}, scope:{}, metric:{}};
+  rows.forEach(l => {
+    if(l.businessUnit) cnt.bu[l.businessUnit] = (cnt.bu[l.businessUnit]||0)+1;
+    if(l.brand) cnt.brand[l.brand] = (cnt.brand[l.brand]||0)+1;
+    if(l.scopeOfWork) cnt.scope[l.scopeOfWork] = (cnt.scope[l.scopeOfWork]||0)+1;
+    if(l.metric) cnt.metric[l.metric] = (cnt.metric[l.metric]||0)+1;
+  });
+  function build(ddId, menuId, valId, items, cur, allLabel, setFn, valText){
+    const menu = document.getElementById(menuId);
+    menu.innerHTML = `<button class="dd-item ${cur === null ? 'active' : ''}" data-k=""><span class="lbl">${allLabel}</span><span class="cnt">${rows.length}</span></button>`
+      + items.map(it => it.grp ? `<div class="dd-grp">${it.grp}</div>` : `<button class="dd-item ${cur === it.k ? 'active' : ''}" data-k="${esc(it.k)}"><span class="lbl">${esc(it.t)}</span>${it.n != null ? `<span class="cnt">${it.n}</span>` : ''}</button>`).join('');
+    menu.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { setFn(b.dataset.k === '' ? null : b.dataset.k); closeDD(); renderBauAll(); }; });
+    document.getElementById(valId).textContent = valText;
+    document.getElementById(ddId).classList.toggle('active', cur !== null);
+  }
+  const mItems = []; let yr = '';
+  months.forEach(k => { const y = k.slice(0,4); if(y !== yr){ yr = y; mItems.push({grp:y}); } mItems.push({k, t:ymLabel(k)}); });
+  build('ddBauMonth','bauDDMonth','ddBauMonthVal', mItems, bauFilterMonth === 'all' ? null : bauFilterMonth, 'Semua bulan', v => bauFilterMonth = v === null ? 'all' : v, bauFilterMonth === 'all' ? 'Semua' : ymLabel(bauFilterMonth));
+  const toItems = o => Object.keys(o).sort().map(k => ({k, t:k, n:o[k]}));
+  build('ddBauBU','bauDDBU','ddBauBUVal', toItems(cnt.bu), bauFilterBU || null, 'Semua BU', v => bauFilterBU = v, bauFilterBU || 'Semua');
+  build('ddBauBrand','bauDDBrand','ddBauBrandVal', toItems(cnt.brand), bauFilterBrand || null, 'Semua brand', v => bauFilterBrand = v, bauFilterBrand || 'Semua');
+  build('ddBauScope','bauDDScope','ddBauScopeVal', toItems(cnt.scope), bauFilterScope || null, 'Semua scope', v => bauFilterScope = v, bauFilterScope || 'Semua');
+  build('ddBauMetric','bauDDMetric','ddBauMetricVal', toItems(cnt.metric), bauFilterMetric || null, 'Semua metric', v => bauFilterMetric = v, bauFilterMetric || 'Semua');
+  build('ddBauAch','bauDDAch','ddBauAchVal', [{k:'Achieve',t:'Achieve'},{k:'Under Achieve',t:'Under Achieve'}], bauFilterAch || null, 'Semua status', v => bauFilterAch = v, bauFilterAch || 'Semua');
+  const any = bauFilterMonth !== 'all' || bauFilterBU || bauFilterBrand || bauFilterScope || bauFilterMetric || bauFilterAch;
+  document.getElementById('bauClearAll').style.display = any ? '' : 'none';
+}
+document.getElementById('bauClearAll').onclick = () => { bauFilterMonth = 'all'; bauFilterBU = bauFilterBrand = bauFilterScope = bauFilterMetric = bauFilterAch = null; renderBauAll(); };
 function renderBauAll(){
   renderBauFilters();
+  renderBauDD();
   renderBauStatBar();
   renderBauTable();
 }
@@ -6083,6 +6220,7 @@ if(isProc) switchView('cost');
     // body
     let b = `<div class="tl-cv" style="width:${W}px;height:${Math.max(M.H, 80) + 30}px">${weekend}${weeklines}`;
     M.lanes.forEach(l => { b += `<div class="tl-ln" style="top:${l.top}px;height:${l.h}px"></div>`; });
+    if(TL.sel){ const sp = M.by.get(TL.sel), sl = sp && M.lanes.find(l => l.id === sp.lane); if(sp && sl) b += `<i class="tl-selrow" style="top:${sl.top + PAD + sp.row * (BH + GAP) - GAP / 2}px;height:${BH + GAP}px"></i>`; }
     b += `<i class="tl-now" style="left:${X(M, M.T) + dw() / 2}px"></i>`;
     if(M.tgt != null) b += `<i class="tl-tg" style="left:${X(M, M.tgt) + dw()}px"><span>Target ${fmtD(M.tgt)}</span></i>`;
     // konektor
@@ -6107,7 +6245,7 @@ if(isProc) switchView('cost');
       const isDone = pct >= 100, deps = (p.dep || []).map(d => M.by.get(d)).filter(Boolean);
       const label = `${p.name}, ${fmtD(p.s)} sampai ${fmtD(p.e - 1)}, progress ${pct} persen${deps.length ? ', menunggu ' + deps.map(x => x.name).join(' dan ') : ''}${crit.has(p.id) ? ', jalur kritis' : ''}`;
       b += `<div class="tl-bar ${l.role === 'main' ? 'kmain' : 'ksup'}${isDone ? ' done' : ''}${crit.has(p.id) ? ' crit' : ''}${TL.sel === p.id ? ' sel' : ''}${canEdit ? ' ed' : ''}" data-id="${p.id}" tabindex="0" role="button" title="${esc(p.name)} (${fmtD(p.s)} sampai ${fmtD(p.e - 1)})" aria-label="${esc(label)}" style="left:${left}px;top:${top}px;width:${width}px;height:${BH}px">
-        <span class="tl-bn">${isDone ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}${esc(p.name)}</span>
+        <span class="tl-bn">${isDone ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}${esc(p.name)}</span>${width >= 130 && !isDone ? `<span class="tl-bp" aria-hidden="true">${pct}%</span>` : ''}
         ${isDone ? '' : `<i class="tl-pg" style="width:${pct}%"></i>`}
         ${canEdit ? `<i class="tl-rs" aria-hidden="true"></i><i class="tl-dot" title="Tarik ke fase lain untuk bikin ketergantungan" aria-hidden="true"></i>` : ''}</div>`;
     }));
@@ -6116,23 +6254,63 @@ if(isProc) switchView('cost');
     gid('tlLabels').style.height = (Math.max(M.H, 80) + 30) + 'px';
     renderPanel(M);
     const L = gid('tlLegend');
-    L.innerHTML = `<span><i class="tlg kmain"></i>Utama</span><span><i class="tlg ksup"></i>Amplifier / pendukung</span><span><i class="tlg pg"></i>Progress</span><span><i class="tlg ar"></i>Menunggu (selesai, baru mulai)</span>${TL.crit ? '<span><i class="tlg cr"></i>Jalur kritis</span>' : ''}<span><i class="tlg tg"></i>Target project</span>`;
+    const HINT = canEdit ? '<span class="tl-hint">Geser bar untuk pindah, tarik ujung kanan untuk ubah durasi</span>' : '';
+    L.innerHTML = `<span><i class="tlg kmain"></i>Utama</span><span><i class="tlg ksup"></i>Amplifier / pendukung</span><span><i class="tlg pg"></i>Progress</span><span><i class="tlg ar"></i>Menunggu (selesai, baru mulai)</span>${TL.crit ? '<span><i class="tlg cr"></i>Jalur kritis</span>' : ''}<span><i class="tlg tg"></i>Target project</span>` + HINT;
+  }
+
+
+  /* ---------- v0.99: ringkasan, status, hari kerja ---------- */
+  function workdays(a, b){ let n = 0; for(let d = a; d < b; d++){ const w = new Date(d * DAY).getUTCDay(); if(w !== 0 && w !== 6) n++; } return n; }
+  function phStatus(M, p){
+    const pct = +p.pct || 0, T = M.T;
+    if(pct >= 100) return {k:'ok', t:'Selesai'};
+    if(p.e - 1 < T) return {k:'bad', t:'Terlambat ' + (T - (p.e - 1)) + ' hari'};
+    const wait = (p.dep || []).map(d => M.by.get(d)).filter(q => q && (+q.pct || 0) < 100);
+    if(p.s <= T && wait.length) return {k:'warn', t:'Menunggu ' + wait[0].name};
+    if(p.s > T) return {k:'idle', t:'Mulai ' + fmtD(p.s)};
+    return {k:'go', t:'Berjalan'};
+  }
+  function overviewHTML(M){
+    const ph = M.ph; if(!ph.length) return '';
+    const tot = ph.reduce((a, p) => a + (p.e - p.s), 0), pct = Math.round(ph.reduce((a, p) => a + (p.e - p.s) * Math.min(100, +p.pct || 0), 0) / (tot || 1));
+    const done = ph.filter(p => (+p.pct || 0) >= 100).length, late = ph.filter(p => phStatus(M, p).k === 'bad').length, run = ph.filter(p => { const k = phStatus(M, p).k; return k === 'go' || k === 'warn'; }).length;
+    const end = Math.max(...ph.map(p => p.e)) - 1, left = M.tgt != null ? M.tgt - end : end - M.T;
+    const att = ph.map(p => ({p, st:phStatus(M, p)})).filter(x => x.st.k === 'bad' || x.st.k === 'warn').sort((a, b) => (a.st.k === 'bad' ? 0 : 1) - (b.st.k === 'bad' ? 0 : 1) || a.p.s - b.p.s).slice(0, 5);
+    const rem = M.lanes.map(l => ({l, d:l.items.reduce((a, p) => a + (p.e - p.s) * (1 - Math.min(100, +p.pct || 0) / 100), 0)})), mx = Math.max(1, ...rem.map(r => r.d));
+    return `<div class="tlo-t">${esc(item().name)}</div>
+      <div class="tlo-big"><b>${pct}%</b><span>selesai</span></div>
+      <div class="tlo-bar" role="img" aria-label="${pct} persen selesai"><i style="width:${pct}%"></i></div>
+      <div class="tlo-g"><div><b>${done}/${ph.length}</b><span>Selesai</span></div><div><b>${run}</b><span>Berjalan</span></div><div class="${late ? 'bad' : ''}"><b>${late}</b><span>Terlambat</span></div><div class="${left < 0 ? 'bad' : ''}"><b>${Math.abs(left)}</b><span>${left < 0 ? 'Hari lewat target' : (M.tgt != null ? 'Hari sebelum target' : 'Hari ke selesai')}</span></div></div>
+      <div class="tlo-h">Perlu perhatian <em>${att.length}</em></div>
+      ${att.length ? att.map(x => `<button type="button" class="tlo-r ${x.st.k}" data-pick="${x.p.id}"><span class="tlo-n">${esc(x.p.name)}</span><span class="tlo-s">${esc(x.st.t)}</span></button>`).join('') : '<div class="tlo-ok">Semua fase on track.</div>'}
+      <div class="tlo-h">Sisa kerja per workstream</div>
+      ${rem.map(r => `<div class="tlo-w"><span>${esc(r.l.name)}</span><i><u style="width:${Math.round(r.d / mx * 100)}%"></u></i><b>${Math.round(r.d)}h</b></div>`).join('')}
+      <div class="tlo-fx">Klik bar atau baris di atas untuk lihat detail fase.</div>`;
+  }
+  function dragTip(id){
+    const M = model(item()), p = M.by.get(id), L = p && M.lanes.find(l => l.id === p.lane), cv = gid('tlBody').querySelector('.tl-cv'); if(!p || !L || !cv) return;
+    const t = document.createElement('div'); t.className = 'tl-tip'; t.textContent = `${fmtD(p.s)} sampai ${fmtD(p.e - 1)} · ${p.e - p.s} hari`;
+    const rt = L.top + PAD + p.row * (BH + GAP); t.style.left = Math.max(4, X(M, p.s)) + 'px'; t.style.top = (rt >= 28 ? rt - 28 : rt + BH + 5) + 'px'; cv.appendChild(t);
   }
 
   /* ---------- panel edit ---------- */
   function renderPanel(M){
     const P = gid('tlPanel'), canEdit = isAdmin, dis = canEdit ? '' : ' disabled';
     const p = TL.sel ? M.by.get(TL.sel) : null, lane = TL.selLane ? M.tl.lanes.find(l => l.id === TL.selLane) : null;
-    if(!p && !lane){ P.hidden = true; P.innerHTML = ''; return; }
+    P.classList.toggle('ov', !p && !lane);
+    if(!p && !lane){ const h = overviewHTML(M); P.hidden = !h; P.innerHTML = h; return; }
     P.hidden = false;
     if(p){
       const tl = M.tl, fol = followers(tl.ph, p.id), others = M.ph.filter(o => o.id !== p.id && !fol.has(o.id));
       const foll = M.ph.filter(o => (o.dep || []).includes(p.id));
-      P.innerHTML = `<div class="tlp-h"><h3>Fase</h3><button type="button" class="tlp-x" data-pclose aria-label="Tutup panel">&times;</button></div>
+      const order = M.lanes.flatMap(l => l.items), ix = order.findIndex(o => o.id === p.id), st = phStatus(M, p);
+      P.innerHTML = `<div class="tlp-h"><button type="button" class="tlp-back" data-pclose aria-label="Kembali ke ringkasan"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="tlp-bd">Ringkasan</span><span class="tlp-bm">Tutup</span></button>
+        <span class="tlp-nav"><button type="button" data-pnav="-1" aria-label="Fase sebelumnya"${ix <= 0 ? ' disabled' : ''}>&lsaquo;</button><span>${ix + 1} dari ${order.length}</span><button type="button" data-pnav="1" aria-label="Fase berikutnya"${ix >= order.length - 1 ? ' disabled' : ''}>&rsaquo;</button></span></div>
+      <span class="tlp-chip ${st.k}">${st.t}</span>
       <label class="tlp-l" for="tp_n">Nama fase</label><input id="tp_n" type="text" value="${esc(p.name)}"${dis}>
       <label class="tlp-l" for="tp_l">Workstream</label><select id="tp_l"${dis}>${tl.lanes.map(l => `<option value="${l.id}"${l.id === p.lane ? ' selected' : ''}>${esc(l.name)} (${ROLES[l.role] || ROLES.sup})</option>`).join('')}</select>
-      <div class="tlp-r"><div><label class="tlp-l" for="tp_s">Mulai</label><input id="tp_s" type="date" value="${p.start}"${dis}></div><div><label class="tlp-l" for="tp_d">Durasi (hari)</label><input id="tp_d" type="number" min="1" max="365" value="${p.e - p.s}"${dis}></div></div>
-      <div class="tlp-info">Selesai ${fmtDY(p.e - 1)}</div>
+      <div class="tlp-r"><div><label class="tlp-l" for="tp_s">Mulai</label><div class="tlp-st"><input id="tp_s" type="date" value="${p.start}"${dis}>${canEdit ? '<span class="tlp-sb"><button type="button" data-step="tp_s:1" aria-label="Mulai mundur satu hari">+</button><button type="button" data-step="tp_s:-1" aria-label="Mulai maju satu hari">&minus;</button></span>' : ''}</div></div><div><label class="tlp-l" for="tp_d">Durasi (hari)</label><div class="tlp-st"><input id="tp_d" type="number" min="1" max="365" value="${p.e - p.s}"${dis}>${canEdit ? '<span class="tlp-sb"><button type="button" data-step="tp_d:1" aria-label="Tambah satu hari">+</button><button type="button" data-step="tp_d:-1" aria-label="Kurangi satu hari">&minus;</button></span>' : ''}</div></div></div>
+      <div class="tlp-info">Selesai ${fmtDY(p.e - 1)} · ${p.e - p.s} hari, ${workdays(p.s, p.e)} hari kerja</div>
       <label class="tlp-l" for="tp_p">Progress: <b id="tp_pv">${Math.round(+p.pct || 0)}</b>%</label><input id="tp_p" type="range" min="0" max="100" step="5" value="${Math.round(+p.pct || 0)}"${dis}>
       <label class="tlp-l" for="tp_c">PIC</label><input id="tp_c" type="text" value="${esc(p.pic || '')}" placeholder="opsional"${dis}>
       <div class="tlp-l">Menunggu fase (harus selesai dulu)</div>
@@ -6226,7 +6404,7 @@ if(isProc) switchView('cost');
       it.tl = JSON.parse(before); const tl = tlOf(it), p = tl.ph.find(x => x.id === id);
       if(kind === 'move') info = moveCascade(tl, id, d);
       else { p.dur = Math.max(1, (+p.dur || 1) + d); info = {delta:d, n:pushFwd(tl)}; }
-      render();
+      render(); dragTip(id);
     };
     const up = ev => {
       window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('keydown', esc2, true); TL.drag = false;
@@ -6282,7 +6460,11 @@ if(isProc) switchView('cost');
   gid('tlEmptyLane').onclick = addLane;
   gid('tlCrit').onchange = e => { TL.crit = e.target.checked; try{ localStorage.setItem('bmd-tl-crit', TL.crit ? '1' : '0'); }catch(_){} render(); };
   gid('tlZoom').addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if(!b) return; TL.zoom = b.dataset.z; try{ localStorage.setItem('bmd-tl-zoom', TL.zoom); }catch(_){} render(); });
+  gid('tlToday').onclick = () => { const M = model(item()), sc = gid('tlScroll'); sc.scrollTo({left:Math.max(0, X(M, M.T) - sc.clientWidth / 3), behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); };
   gid('tlPanel').addEventListener('click', e => {
+    const pk = e.target.closest('[data-pick]'); if(pk){ TL.sel = pk.dataset.pick; TL.selLane = null; render(); const b = body.querySelector(`.tl-bar[data-id="${TL.sel}"]`); if(b){ b.scrollIntoView({block:'nearest', inline:'center'}); b.focus({preventScroll:true}); } return; }
+    const nv = e.target.closest('[data-pnav]'); if(nv){ const M = model(item()), order = M.lanes.flatMap(l => l.items), i = order.findIndex(o => o.id === TL.sel) + (+nv.dataset.pnav), q = order[i]; if(q){ TL.sel = q.id; render(); const b = body.querySelector(`.tl-bar[data-id="${q.id}"]`); if(b) b.scrollIntoView({block:'nearest', inline:'center'}); const nb = gid('tlPanel').querySelector(`[data-pnav="${nv.dataset.pnav}"]`); if(nb && !nb.disabled) nb.focus(); } return; }
+    const sp = e.target.closest('[data-step]'); if(sp && isAdmin){ const [id, d] = sp.dataset.step.split(':'), inp = gid(id); if(inp){ if(id === 'tp_s'){ const v = isoOf(dayOf(inp.value) + (+d)); inp.value = v; } else inp.value = Math.max(1, Math.min(365, (+inp.value || 1) + (+d))); inp.dispatchEvent(new Event('change', {bubbles:true})); } return; }
     if(e.target.closest('[data-pclose]')){ TL.sel = null; TL.selLane = null; render(); }
     else if(e.target.closest('[data-pdel]')) delPhase(TL.sel);
     else if(e.target.closest('[data-ldel]')) delLane(TL.selLane);
