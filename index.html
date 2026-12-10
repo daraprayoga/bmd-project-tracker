@@ -1509,7 +1509,7 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
       </button>
     </div>
 
-    <div class="view-switch" id="viewSwitch" role="tablist" aria-label="Pilih tampilan">
+    <div class="view-switch" id="viewSwitch" role="navigation" aria-label="Pilih tampilan">
       <button type="button" class="active" data-view="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg><span>Board</span></button>
       <button type="button" data-view="bau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Target</span></button>
       <button type="button" data-view="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg><span>Tasks</span></button>
@@ -1546,7 +1546,7 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
         <div class="filter-list scroll" id="bauMetricFilters"></div>
       </div>
 
-      <div class="side-label">Achievement status <span class="clear" id="bauClearAch" style="display:none;">reset</span></div>
+      <div class="side-label">Status capaian <span class="clear" id="bauClearAch" style="display:none;">reset</span></div>
       <div class="filter-list" id="bauAchFilters"></div>
     </div>
 
@@ -1765,8 +1765,8 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
         <datalist id="buList"></datalist>
       </div>
       <div class="field">
-        <label for="f_service">Type of service</label>
-        <input type="text" id="f_service" placeholder="e.g. Digital Commercial Video" list="serviceList">
+        <label for="f_service">Jenis layanan</label>
+        <input type="text" id="f_service" placeholder="mis. Digital Commercial Video" list="serviceList">
         <datalist id="serviceList"></datalist>
       </div>
     </div>
@@ -1902,7 +1902,7 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
 
     </div>
 
-    <div class="section-label">Performance metrics <span style="text-transform:none;font-weight:500;color:var(--ink-faint);">(optional, add as many as needed)</span></div>
+    <div class="section-label">Performance metrics <span style="text-transform:none;font-weight:500;color:var(--ink-faint);">(opsional, boleh lebih dari satu)</span></div>
     <datalist id="metricList">
       <option>Qty</option>
       <option>Reach</option>
@@ -1923,7 +1923,7 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
       Add metric
     </button>
 
-    <div class="section-label">To-do list <span style="text-transform:none;font-weight:500;color:var(--ink-faint);">(optional, e.g. kontrak, migrasi sistem, approval grand design)</span></div>
+    <div class="section-label">To-do list <span style="text-transform:none;font-weight:500;color:var(--ink-faint);">(opsional, mis. kontrak, migrasi sistem, approval grand design)</span></div>
     <div id="todoRows"></div>
     <button type="button" class="todo-add" id="addTodoRow">
       <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
@@ -2248,7 +2248,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '0.96';
+const APP_VERSION = '0.97';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -2419,7 +2419,7 @@ let catalogData = initialCatalog.items;
 
 // Rotations/tints of the AGIT triad (maroon/orange/blue) so PIC avatars stay
 // varied but still feel like one brand family instead of random colors.
-const AVATAR_PALETTE = ['#7C1442','#F79021','#0053A0','#B23D6E','#3C7CB5','#C97A1A','#5C1F52','#2F8F82'];
+const AVATAR_PALETTE = ['#7C1442','#A85A00','#0053A0','#B23D6E','#2F6A9E','#8F5712','#5C1F52','#1F756A'];
 function avatarColor(seed){
   let h = 0;
   for(let i=0;i<seed.length;i++) h = (h*31 + seed.charCodeAt(i)) % 997;
@@ -3165,7 +3165,7 @@ document.getElementById('sidebarClose').onclick = closeSidebar;
 sidebarBackdrop.onclick = closeSidebar;
 // auto-close the panel once a filter is picked on mobile
 sidebarEl.addEventListener('click', (e) => {
-  if(window.innerWidth <= 900 && (e.target.closest('[data-status]') || e.target.closest('[data-bu]') || e.target.closest('[data-service]'))){
+  if(window.innerWidth <= 900 && (e.target.closest('[data-status]') || e.target.closest('[data-bu]') || e.target.closest('[data-service]') || e.target.closest('[data-month],[data-v],[data-ach],#viewSwitch button'))){
     setTimeout(closeSidebar, 150);
   }
 });
@@ -3440,7 +3440,7 @@ document.getElementById('addProgressRow').onclick = () => {
 function metricRowHtml(m){
   m = m || {name:'', unit:'', value:null};
   return `<div class="metric-row">
-    <input type="text" class="mr-name" placeholder="e.g. Qty, Engagement Rate" list="metricList" value="${esc(m.name || '')}">
+    <input type="text" class="mr-name" placeholder="mis. Qty, Engagement Rate" list="metricList" value="${esc(m.name || '')}">
     <input type="text" class="mr-unit" placeholder="Absolute / %" list="unitList" value="${esc(m.unit || '')}">
     <input type="number" class="mr-value" placeholder="0" step="0.01" value="${m.value != null ? m.value : ''}">
     <button type="button" class="metric-remove" aria-label="Remove metric">&times;</button>
@@ -3482,7 +3482,7 @@ function todoRowHtml(t){
   t = t || {id: uid(), text:'', done:false};
   return `<div class="todo-row ${t.done ? 'done' : ''}" data-tid="${t.id}">
     <input type="checkbox" class="tr-done" ${t.done ? 'checked' : ''}>
-    <input type="text" class="tr-text" placeholder="e.g. Kontrak udah belum?" value="${esc(t.text || '')}">
+    <input type="text" class="tr-text" placeholder="mis. Kontrak udah belum?" value="${esc(t.text || '')}">
     <button type="button" class="metric-remove" aria-label="Remove to-do">&times;</button>
   </div>`;
 }
@@ -3838,16 +3838,17 @@ document.addEventListener('keydown', (e) => {
     else if(typeof bauOverlay !== 'undefined' && bauOverlay.classList.contains('show')) closeBauModal();
     else if(typeof dvOverlay !== 'undefined' && dvOverlay.classList.contains('show')) closeDvModal();
     else if(cfOverlay.classList.contains('show')) closeConfirm();
+    else if(gid('relinkOverlay').classList.contains('show')) gid('relinkCancel').click();
     else if(overlay.classList.contains('show')) closeModal();
     else if(sidebarEl.classList.contains('open')) closeSidebar();
   }
   if((e.metaKey || e.ctrlKey) && e.key === 'Enter' && overlay.classList.contains('show')){
     document.getElementById('modalSave').click();
   }
-  if(e.key === '/' && !overlay.classList.contains('show') && !cfOverlay.classList.contains('show')
-     && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT'){
-    e.preventDefault();
-    document.getElementById('searchInput').focus();
+  if(e.key === '/' && !e.metaKey && !e.ctrlKey && !document.querySelector('.overlay.show')
+     && !e.target.closest('input,textarea,select,[contenteditable]')){
+    const box = document.getElementById(currentView === 'bau' ? 'bauSearchInput' : 'searchInput');
+    if(box && box.offsetParent){ e.preventDefault(); box.focus(); }
   }
 });
 
@@ -4686,7 +4687,7 @@ function switchView(view){
   document.getElementById('teamView').style.display = view === 'team' ? 'flex' : 'none';
   document.getElementById('costView').style.display = view === 'cost' ? 'flex' : 'none';
   document.getElementById('boardFilterPanel').style.display = (view === 'board' || view === 'tasks') ? '' : 'none';
-  document.getElementById('bauFilterPanel').style.display = view === 'bau' ? '' : 'none';
+  document.getElementById('bauFilterPanel').style.display = view === 'bau' ? 'block' : 'none';
   if(view === 'board'){ boardKeys = new Set(); numPrev.board = {}; statSig = ''; renderAll(); }
   if(view === 'bau') renderBauAll();
   if(view === 'tasks') renderTasks();
@@ -6377,6 +6378,74 @@ if(isProc) switchView('cost');
   function up(){if(!drag)return;var el=drag.el,s=S(el);s.down=false;drag=null;tg(el)}
   document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
 }catch(e){}})();
+</script>
+
+<style id="ux097">
+/* ===== v0.97 UX pass ===== */
+@media (max-width:900px){
+  /* drawer sidebar must be opaque (glass tint made the board bleed through) */
+  .sidebar{background-color:var(--card);visibility:hidden;transition:transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s;}
+  .sidebar.open{visibility:visible;transition:transform .24s cubic-bezier(.22,1,.36,1);}
+}
+/* long dialogs: scroll inside the panel, actions always reachable */
+.overlay > .modal{--mp:24px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:var(--mp);scroll-padding-bottom:80px;}
+.overlay:has(> .modal){padding:16px 0;}
+.modal > .modal-actions{position:sticky;bottom:calc(-1 * var(--mp));z-index:5;flex-wrap:wrap;gap:8px;margin:20px calc(-1 * var(--mp)) calc(-1 * var(--mp));padding:12px var(--mp);background:var(--card);border-top:1px solid var(--border-soft);}
+@media (max-width:640px){ .overlay > .modal{--mp:18px;} }
+/* 24px minimum hit area for the small margin pills */
+.mg-pill{position:relative;}
+.mg-pill::after{content:'';position:absolute;inset:-5px -2px;}
+/* iOS zooms the page when a focused field is under 16px */
+@media (hover:none) and (pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px !important;}
+}
+</style>
+
+<script>
+/* ===== v0.97 UX pass ===== */
+(function(){
+  /* dialog names */
+  document.querySelectorAll('.overlay > *').forEach((d, i) => {
+    if(d.hasAttribute('aria-labelledby') || d.hasAttribute('aria-label')) return;
+    const h = d.querySelector('h2,h3'); if(!h) return;
+    if(!h.id) h.id = 'dlgTitle' + i;
+    d.setAttribute('aria-labelledby', h.id);
+  });
+
+  /* state tombol terpilih buat screen reader */
+  const sync = () => {
+    document.querySelectorAll('#viewSwitch button').forEach(b => b.classList.contains('active') ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    document.querySelectorAll('.sidebar .filter-item').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('active')));
+    document.querySelectorAll('#viewToggle button').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
+  };
+  const mo = new MutationObserver(sync);
+  ['sidebar', 'viewToggle'].forEach(id => mo.observe(document.getElementById(id), {subtree:true, childList:true, attributes:true, attributeFilter:['class']}));
+  sync();
+
+  /* drawer mobile: fokus masuk waktu dibuka, balik ke tombol filter waktu ditutup */
+  const sb = document.getElementById('sidebar');
+  let wasOpen = false, opener = null;
+  new MutationObserver(() => {
+    const open = sb.classList.contains('open');
+    if(open === wasOpen) return;
+    wasOpen = open;
+    if(open){ opener = document.activeElement; setTimeout(() => document.getElementById('sidebarClose').focus(), 60); }
+    else if(opener && opener.focus){ opener.focus(); opener = null; }
+  }).observe(sb, {attributes:true, attributeFilter:['class']});
+
+  /* menu aktif ikut URL (#target dst): refresh dan tombol back nggak balik ke Board */
+  const SLUG = {board:'board', bau:'target', tasks:'tasks', team:'tim', cost:'cost'};
+  const fromHash = () => Object.keys(SLUG).find(k => SLUG[k] === location.hash.slice(1));
+  const initial = fromHash();
+  const _switch = switchView;
+  switchView = function(view){
+    _switch.apply(this, arguments);
+    const h = '#' + SLUG[currentView];
+    if(location.hash !== h && (location.hash || currentView !== 'board')) history.pushState(null, '', h);
+  };
+  window.addEventListener('popstate', () => { const v = fromHash() || 'board'; if(v !== currentView) _switch(v); });
+  if(initial && initial !== currentView) _switch(initial);
+})();
 </script>
 </body>
 </html>
