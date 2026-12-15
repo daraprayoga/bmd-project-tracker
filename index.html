@@ -1690,7 +1690,7 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
   html.no-glass .tl-panel,html.no-glass .tl-main .tl-panel{background:var(--card) !important;}
   @media (prefers-reduced-transparency:reduce){.look-pop{background:var(--card);}}
 </style>
-<script>try{var __l=JSON.parse(localStorage.getItem('bmd-look')||'{}');if(__l.wall===0)document.documentElement.classList.add('no-wall');if(__l.glass===0)document.documentElement.classList.add('no-glass');}catch(e){}</script>
+<script>try{var __l=JSON.parse(localStorage.getItem('bmd-look2')||'{}');if(__l.wall!==1)document.documentElement.classList.add('no-wall');if(__l.glass===0)document.documentElement.classList.add('no-glass');}catch(e){}</script>
 </head>
 <body>
 <div class="look-pop" id="lookPop" role="dialog" aria-label="Pengaturan tampilan" hidden>
@@ -2482,7 +2482,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.06';
+const APP_VERSION = '1.07';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -6822,7 +6822,7 @@ if(isProc) switchView('cost');
   var root=document.documentElement,btn=document.getElementById('lookBtn'),pop=document.getElementById('lookPop'),cw=document.getElementById('lookWall'),cg=document.getElementById('lookGlass');
   if(!btn||!pop)return;
   function st(){return {wall:!root.classList.contains('no-wall'),glass:!root.classList.contains('no-glass')};}
-  function save(){var v=st();try{localStorage.setItem('bmd-look',JSON.stringify({wall:v.wall?1:0,glass:v.glass?1:0}));}catch(e){}}
+  function save(){var v=st();try{localStorage.setItem('bmd-look2',JSON.stringify({wall:v.wall?1:0,glass:v.glass?1:0}));}catch(e){}}
   function frameSync(){try{var f=document.getElementById('costFrame'),d=f&&f.contentDocument&&f.contentDocument.documentElement;if(d)d.classList.toggle('no-glass',root.classList.contains('no-glass'));}catch(e){}}
   function sync(){var v=st();cw.checked=v.wall;cg.checked=v.glass;frameSync();}
   cw.onchange=function(){root.classList.toggle('no-wall',!cw.checked);save();};
