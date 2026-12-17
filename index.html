@@ -765,8 +765,8 @@
   .view-switch button:nth-child(5) svg{color:var(--tc-rose);}
 
   /* BAU PERFORMANCE VIEW */
-  #boardView,#bauView,#tasksView,#teamView{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;}
-  #bauView,#tasksView,#teamView{display:none;}
+  #boardView,#bauView,#tasksView,#teamView,#dashView{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;}
+  #bauView,#tasksView,#teamView,#dashView{display:none;}
   #bauFilterPanel{display:none;}
   .bau-table-wrap{flex:1;overflow:auto;border:1px solid var(--border-soft);border-radius:16px;background:var(--card);margin-bottom:16px;}
   table.bau-table{width:100%;border-collapse:collapse;font-size:12.5px;}
@@ -1727,7 +1727,7 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
     <div class="view-switch" id="viewSwitch" role="navigation" aria-label="Pilih tampilan">
       <button type="button" class="active" data-view="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg><span>Board</span></button>
       <button type="button" data-view="bau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Target</span></button>
-      <button type="button" data-view="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg><span>Tasks</span></button>
+      <button type="button" data-view="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="9" rx="2"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="2"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="2"/><rect x="3" y="15" width="7.5" height="6" rx="2"/></svg><span>Dashboard</span></button>
       <button type="button" data-view="bast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>BAST</span></button>
       <button type="button" data-view="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/></svg><span>Tim</span></button>
       <button type="button" data-view="cost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Cost</span></button>
@@ -1913,6 +1913,31 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
         </div>
       </div>
       <div class="bv-scroll" id="bastList"></div>
+    </div>
+
+    <div id="dashView">
+      <div class="topbar">
+        <div>
+          <h1>Dashboard</h1>
+          <div class="top-sub" id="dashSub"></div>
+        </div>
+        <div class="top-spacer"></div>
+        <div class="view-toggle dash-tabs" id="dashTabs" role="tablist" aria-label="Kategori">
+          <button type="button" class="on" data-t="all">Semua</button>
+          <button type="button" data-t="adm">Administrative</button>
+          <button type="button" data-t="tech">Technical</button>
+        </div>
+        <select class="sortsel" id="dashBrandSel" aria-label="Filter brand"><option value="">Semua brand</option></select>
+        <select class="sortsel" id="dashProjSel" aria-label="Filter project"><option value="">Semua project</option></select>
+        <div class="top-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" id="dashSearchInput" placeholder="Cari brand, project, nomor PKS/SPK..." aria-label="Cari dashboard">
+        </div>
+        <button class="mobile-filter-btn" id="dashMobileFilterBtn" aria-label="Buka filter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        </button>
+      </div>
+      <div class="dash-scroll" id="dashBody"></div>
     </div>
 
     <div id="teamView">
@@ -2352,6 +2377,22 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
   </div>
 </div>
 
+<div class="overlay" id="admOverlay">
+  <div class="modal" id="admModal" style="max-width:640px;">
+    <h2>Dokumen administrative</h2>
+    <div class="field-hint" id="admSub" style="margin:-4px 0 12px;"></div>
+    <div id="admRows"></div>
+    <button class="btn-secondary" id="admAdd" type="button" style="margin-top:8px;">+ Tambah dokumen</button>
+    <div class="field-hint" style="margin-top:10px;">PKS dan SPK selalu ada. Isi nomor dokumennya, status Selesai artinya sudah ditandatangani semua pihak. BAST per termin diambil otomatis dari menu BAST.</div>
+    <div class="modal-actions">
+      <span></span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-secondary" id="admCancel" type="button">Batal</button>
+        <button class="btn-primary" id="admSave" type="button">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="dvOverlay">
   <div class="modal" id="dvModal" style="max-width:440px;">
     <h2 id="dvTitle">Target &amp; deliverable</h2>
@@ -2561,7 +2602,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.27';
+const APP_VERSION = '1.29';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -3558,6 +3599,7 @@ function renderAll(){
   if(typeof renderActiveChips === 'function') renderActiveChips();
   renderBoard();
   if(typeof currentView !== 'undefined' && currentView === 'tasks') renderTasks();
+  if(typeof currentView !== 'undefined' && currentView === 'dash' && typeof renderDash === 'function') renderDash();
   if(typeof currentView !== 'undefined' && currentView === 'bast' && typeof renderBast === 'function') renderBast();
   if(typeof currentView !== 'undefined' && currentView === 'team') renderTeam();
   const mfb = document.getElementById('mobileFilterBtn');
@@ -3679,6 +3721,7 @@ document.getElementById('importFile').onchange = (e) => {
                 value: (m && m.value != null && m.value !== '') ? Number(m.value) : null
               })).filter(m => m.name)
             : (it.metricName ? [{name:String(it.metricName), unit:String(it.metricUnit||''), value: it.metricValue != null ? Number(it.metricValue) : null}] : []),
+          adminDocs: admClean(it),
           ...bastClean(it),
           todosSeeded: true, todosV3: true,
           todos: (Array.isArray(it.todos)
@@ -4277,7 +4320,7 @@ document.addEventListener('keydown', (e) => {
   }
   if(e.key === '/' && !e.metaKey && !e.ctrlKey && !document.querySelector('.overlay.show')
      && !e.target.closest('input,textarea,select,[contenteditable]')){
-    const box = document.getElementById(currentView === 'bau' ? 'bauSearchInput' : currentView === 'tasks' ? 'tasksSearchInput' : 'searchInput');
+    const box = document.getElementById(currentView === 'bau' ? 'bauSearchInput' : currentView === 'tasks' ? 'tasksSearchInput' : currentView === 'dash' ? 'dashSearchInput' : 'searchInput');
     if(box && box.offsetParent){ e.preventDefault(); box.focus(); }
   }
 });
@@ -5115,18 +5158,208 @@ document.getElementById('teamGrid').addEventListener('click', (e) => {
 document.getElementById('teamMobileFilterBtn').onclick = openSidebar;
 
 
+
+/* ===== v1.29 Dashboard: Brand > Project > Administrative / Technical ===== */
+const ADM_KINDS = ['PKS','SPK','PO','CL','Addendum','Lainnya'];
+const ADM_DEF = ['PKS','SPK'];
+const ADM_ST = {none:'Belum', proc:'Proses', ok:'Selesai'};
+let dashTab = 'all', dashBrand = '', dashProj = '', dashQ = '';
+function admClean(it){
+  const src = Array.isArray(it && it.adminDocs) ? it.adminDocs : [];
+  return src.filter(d => d && typeof d === 'object').slice(0, 40).map(d => ({
+    id: d.id || uid(),
+    kind: String(d.kind || 'Lainnya').slice(0, 24),
+    no: String(d.no || '').slice(0, 80),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') ? d.date : '',
+    st: ADM_ST[d.st] ? d.st : 'none'
+  }));
+}
+function admDocs(it){
+  const saved = admClean(it), out = [];
+  ADM_DEF.forEach(k => {
+    const hit = saved.filter(d => d.kind === k);
+    if(hit.length) out.push(...hit); else out.push({id:'def_' + k, kind:k, no:'', date:'', st:'none', virtual:true});
+  });
+  saved.filter(d => !ADM_DEF.includes(d.kind)).forEach(d => out.push(d));
+  return out;
+}
+function dashStats(it){
+  const docs = admDocs(it), ok = docs.filter(d => d.st === 'ok').length;
+  const missing = docs.filter(d => ADM_DEF.includes(d.kind) && !d.no.trim()).length;
+  const gs = dvGroups(it), withT = gs.filter(g => g.target > 0);
+  const tpct = withT.length ? Math.round(withT.reduce((a, g) => a + Math.min(1, g.actual / g.target), 0) / withT.length * 100) : null;
+  const todos = it.todos || [], td = todos.filter(t => t.done).length;
+  return {docs, ok, missing, gs, tpct, todos, td};
+}
+function dashFilter(list){
+  const q = dashQ.trim().toLowerCase();
+  return list.filter(d => {
+    if(dashBrand && (d.bu || '-') !== dashBrand) return false;
+    if(dashProj && d.id !== dashProj) return false;
+    if(q){
+      const st = dashStats(d);
+      const hay = [d.name, d.pic, d.bu, d.service].concat(st.docs.map(x => x.kind + ' ' + x.no), st.gs.map(g => g.label)).join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+function dashSyncSel(base){
+  const bs = document.getElementById('dashBrandSel'), ps = document.getElementById('dashProjSel'); if(!bs || !ps) return;
+  const brands = Array.from(new Set(base.map(d => d.bu || '-'))).sort();
+  if(dashBrand && !brands.includes(dashBrand)) dashBrand = '';
+  const projs = base.filter(d => !dashBrand || (d.bu || '-') === dashBrand).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  if(dashProj && !projs.some(d => d.id === dashProj)) dashProj = '';
+  const sb = brands.join('|') + '#' + dashBrand, sp = projs.map(d => d.id + d.name).join('|') + '#' + dashProj;
+  if(bs.dataset.sig !== sb){ bs.dataset.sig = sb; bs.innerHTML = '<option value="">Semua brand</option>' + brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join(''); bs.value = dashBrand; }
+  if(ps.dataset.sig !== sp){ ps.dataset.sig = sp; ps.innerHTML = '<option value="">Semua project</option>' + projs.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join(''); ps.value = dashProj; }
+}
+const DASH_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
+function dashAdmHtml(it, st){
+  const rows = st.docs.map(d => {
+    const no = d.no.trim() ? `<span class="da-no">${esc(d.no)}</span>` : '<span class="da-no miss">Nomor belum diisi</span>';
+    const dt = d.date ? `<span class="da-dt">${esc(fmtDate ? fmtDate(d.date) : d.date)}</span>` : '';
+    return `<div class="da-row"><span class="da-k">${esc(d.kind)}</span>${no}${dt}<span class="da-st st-${d.st}">${ADM_ST[d.st]}</span></div>`;
+  });
+  let n = 0; try{ n = bastCountOf(it); }catch(e){}
+  if(n > 0){
+    const sg = (it.basts || []).filter(b => b.signed && b.idx <= n).length;
+    const bs = sg >= n ? 'ok' : sg > 0 ? 'proc' : 'none';
+    rows.push(`<div class="da-row"><span class="da-k">BAST</span><span class="da-no">${sg}/${n} termin ditandatangani</span><span class="da-st st-${bs}">${ADM_ST[bs]}</span></div>`);
+  }
+  return rows.join('');
+}
+function dashTechHtml(it, st){
+  if(!st.gs.length) return `<div class="dt-empty">Belum ada target deliverable.${isAdmin ? ' Klik pensil buat isi.' : ''}</div>`;
+  return st.gs.map(g => {
+    const pct = g.target > 0 ? Math.round(g.actual / g.target * 100) : null;
+    const cls = pct == null ? '' : pct >= 100 ? 'full' : pct < 40 ? 'low' : '';
+    return `<div class="dt-row"><div class="dt-top"><span class="dt-lab">${esc(g.label)}</span><span class="dt-num"><b>${fmtBauNum(g.actual) || 0}</b><i>/${fmtBauNum(g.target) || 0}</i></span>${pct != null ? `<span class="dt-pct ${cls}">${pct}%</span>` : ''}</div>`
+      + (pct != null ? `<div class="dt-bar ${cls}"><i style="width:${Math.min(100, pct)}%"></i></div>` : '') + '</div>';
+  }).join('');
+}
+function dashProjHtml(it){
+  const st = dashStats(it), f = fin(it);
+  const showA = dashTab !== 'tech', showT = dashTab !== 'adm';
+  const flow = st.todos.map(t => `<button type="button" class="dp-t ${t.done ? 'done' : ''}" ${isAdmin ? `data-tg="${it.id}" data-tid="${t.id}"` : 'disabled'} title="${esc(t.text)}"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${esc(t.text)}</button>`).join('');
+  return `<article class="dp">
+    <header class="dp-h"><div class="dp-hm"><button type="button" class="dp-name" data-open="${it.id}">${esc(it.name)}</button><div class="dp-sub">${esc(it.pic || '-')} · ${fmtRp(f.revenue, true)}</div></div>
+      <span class="dp-pill ${st.missing ? 'warn' : 'ok'}">${st.missing ? st.missing + ' nomor kosong' : 'PKS/SPK lengkap'}</span></header>
+    <div class="dp-cols ${showA && showT ? '' : 'one'}">
+      ${showA ? `<section class="dp-sec"><h4><span class="dot adm"></span>Administrative<span class="dp-cnt">${st.ok}/${st.docs.length}</span>${isAdmin ? `<button type="button" class="dv-edit" data-adm="${it.id}" aria-label="Edit dokumen administrative" title="Edit dokumen administrative">${DASH_PEN}</button>` : ''}</h4>${dashAdmHtml(it, st)}</section>` : ''}
+      ${showT ? `<section class="dp-sec"><h4><span class="dot tech"></span>Technical<span class="dp-cnt">${st.tpct == null ? '-' : st.tpct + '%'}</span>${isAdmin ? `<button type="button" class="dv-edit" data-dvt="${it.id}" aria-label="Edit target dan deliverable" title="Edit target dan deliverable">${DASH_PEN}</button>` : ''}</h4>${dashTechHtml(it, st)}</section>` : ''}
+    </div>
+    ${st.todos.length ? `<footer class="dp-flow"><div class="dp-fl"><span>Alur task</span><b>${st.td}/${st.todos.length}</b></div><div class="dp-chips">${flow}</div></footer>` : ''}
+  </article>`;
+}
+function renderDash(){
+  const body = document.getElementById('dashBody'); if(!body) return;
+  const base = applyFilters(data);
+  dashSyncSel(base);
+  const list = dashFilter(base);
+  const sub = document.getElementById('dashSub');
+  const brands = new Set(list.map(d => d.bu || '-'));
+  sub.textContent = `${STATUS_LABEL[filterStatus]} · ${list.length} project, ${brands.size} brand`;
+  if(!list.length){ body.innerHTML = '<div class="dash-empty">Belum ada project yang cocok dengan filter.</div>'; return; }
+  const S = list.map(d => ({d, st: dashStats(d)}));
+  const docsAll = S.reduce((a, x) => a + x.st.docs.length, 0), okAll = S.reduce((a, x) => a + x.st.ok, 0), missAll = S.reduce((a, x) => a + x.st.missing, 0);
+  const withT = S.filter(x => x.st.tpct != null), tAvg = withT.length ? Math.round(withT.reduce((a, x) => a + x.st.tpct, 0) / withT.length) : null;
+  const tdAll = S.reduce((a, x) => a + x.st.td, 0), tkAll = S.reduce((a, x) => a + x.st.todos.length, 0);
+  const bars = withT.slice(0, 7).map(x => `<i style="height:${Math.max(8, x.st.tpct)}%" class="${x.st.tpct >= 100 ? 'full' : ''}"></i>`).join('');
+  const pctOf = (a, b) => b ? Math.round(a / b * 100) : 0;
+  let html = `<div class="dk-grid">
+    <div class="dk"><div class="dk-l">Project</div><div class="dk-v">${list.length}<small>project</small></div><div class="dk-s">${brands.size} brand</div></div>
+    <div class="dk"><div class="dk-l">Administrative <span class="dk-tag ${missAll ? 'warn' : 'ok'}">${missAll ? missAll + ' nomor kosong' : 'Lengkap'}</span></div><div class="dk-v">${okAll}<small>/ ${docsAll} dokumen selesai</small></div><div class="dk-bar adm"><i style="width:${pctOf(okAll, docsAll)}%"></i></div></div>
+    <div class="dk"><div class="dk-l">Technical</div><div class="dk-v">${tAvg == null ? '-' : tAvg}<small>${tAvg == null ? '' : '% rata-rata delivered'}</small></div><div class="dk-spark">${bars || '<span class="dk-s">Belum ada target</span>'}</div></div>
+    <div class="dk"><div class="dk-l">Alur task</div><div class="dk-v">${tdAll}<small>/ ${tkAll} task selesai</small></div><div class="dk-bar"><i style="width:${pctOf(tdAll, tkAll)}%"></i></div></div>
+  </div>`;
+  const groups = {};
+  S.forEach(x => { (groups[x.d.bu || '-'] = groups[x.d.bu || '-'] || []).push(x); });
+  Object.keys(groups).sort().forEach(bu => {
+    const g = groups[bu].sort((a, b) => String(a.d.name).localeCompare(String(b.d.name)));
+    const ok = g.reduce((a, x) => a + x.st.ok, 0), tot = g.reduce((a, x) => a + x.st.docs.length, 0);
+    const wt = g.filter(x => x.st.tpct != null), tp = wt.length ? Math.round(wt.reduce((a, x) => a + x.st.tpct, 0) / wt.length) : null;
+    const rev = g.reduce((a, x) => a + (fin(x.d).revenue || 0), 0);
+    html += `<section class="db"><header class="db-h"><div><div class="db-name">${esc(bu)}</div><div class="db-sub">${g.length} project · ${fmtRp(rev, true)}</div></div>
+      <div class="db-pills"><span class="db-pill adm">Administrative ${ok}/${tot}</span><span class="db-pill tech">Technical ${tp == null ? '-' : tp + '%'}</span></div></header>
+      <div class="db-grid">${g.map(x => dashProjHtml(x.d)).join('')}</div></section>`;
+  });
+  body.innerHTML = html;
+}
+/* admin docs editor */
+let admItemId = null, admRows = [];
+const admOverlay = document.getElementById('admOverlay');
+function admRender(){
+  document.getElementById('admRows').innerHTML = admRows.map((d, i) => `<div class="adm-r" data-i="${i}">
+    <select data-f="kind" aria-label="Jenis">${Array.from(new Set(ADM_KINDS.concat(d.kind))).map(k => `<option ${k === d.kind ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
+    <input type="text" data-f="no" value="${esc(d.no)}" placeholder="Nomor dokumen" maxlength="80" aria-label="Nomor">
+    <input type="date" data-f="date" value="${esc(d.date)}" aria-label="Tanggal">
+    <select data-f="st" aria-label="Status">${Object.keys(ADM_ST).map(k => `<option value="${k}" ${k === d.st ? 'selected' : ''}>${ADM_ST[k]}</option>`).join('')}</select>
+    <button type="button" class="adm-x" data-del="${i}" aria-label="Hapus" ${ADM_DEF.includes(d.kind) && admRows.filter(x => x.kind === d.kind).length < 2 ? 'disabled title="PKS dan SPK selalu ada"' : ''}>&times;</button></div>`).join('');
+}
+function openAdmModal(id){
+  const it = data.find(d => d.id === id); if(!it || !isAdmin) return;
+  admItemId = id; admRows = admDocs(it).map(d => Object.assign({}, d, {virtual: undefined}));
+  document.getElementById('admSub').textContent = (it.bu || '') + ' > ' + it.name;
+  admRender(); admOverlay.classList.add('show');
+}
+function closeAdmModal(){ admOverlay.classList.remove('show'); admItemId = null; }
+document.getElementById('admRows').addEventListener('input', (e) => {
+  const r = e.target.closest('.adm-r'); if(!r || !e.target.dataset.f) return;
+  const d = admRows[+r.dataset.i]; if(d) d[e.target.dataset.f] = e.target.value;
+});
+document.getElementById('admRows').addEventListener('change', (e) => { if(e.target.dataset.f === 'kind') admRender(); });
+document.getElementById('admRows').addEventListener('click', (e) => {
+  const x = e.target.closest('[data-del]'); if(!x || x.disabled) return;
+  admRows.splice(+x.dataset.del, 1); admRender();
+});
+document.getElementById('admAdd').onclick = () => { admRows.push({id: uid(), kind: 'PO', no: '', date: '', st: 'none'}); admRender(); };
+document.getElementById('admCancel').onclick = closeAdmModal;
+admOverlay.addEventListener('mousedown', (e) => { if(e.target === admOverlay) closeAdmModal(); });
+document.getElementById('admSave').onclick = () => {
+  const it = data.find(d => d.id === admItemId); if(!it) return closeAdmModal();
+  it.adminDocs = admRows.filter(d => d.no.trim() || d.date || d.st !== 'none' || !ADM_KINDS.includes(d.kind) || ADM_DEF.includes(d.kind)).map(d => ({id: d.id.startsWith('def_') ? uid() : d.id, kind: d.kind, no: d.no.trim(), date: d.date, st: d.st}));
+  save(data); renderAll(); closeAdmModal(); toast('Dokumen administrative diperbarui');
+};
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && admOverlay.classList.contains('show')){ e.stopPropagation(); closeAdmModal(); } }, true);
+/* dashboard wiring */
+initSegThumb(document.getElementById('dashTabs'), 'button.on');
+document.getElementById('dashTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-t]'); if(!b) return;
+  dashTab = b.dataset.t;
+  document.querySelectorAll('#dashTabs button').forEach(x => x.classList.toggle('on', x === b));
+  renderDash();
+});
+document.getElementById('dashBrandSel').onchange = (e) => { dashBrand = e.target.value; dashProj = ''; renderDash(); };
+document.getElementById('dashProjSel').onchange = (e) => { dashProj = e.target.value; renderDash(); };
+document.getElementById('dashSearchInput').oninput = (e) => { dashQ = e.target.value; renderDash(); };
+document.getElementById('dashMobileFilterBtn').onclick = openSidebar;
+document.getElementById('dashBody').addEventListener('click', (e) => {
+  let el;
+  if((el = e.target.closest('[data-adm]'))) return openAdmModal(el.dataset.adm);
+  if((el = e.target.closest('[data-dvt]'))) return openDvModal(el.dataset.dvt);
+  if((el = e.target.closest('[data-open]'))) return openModal(el.dataset.open);
+  if((el = e.target.closest('[data-tg]'))){
+    if(!isAdmin) return;
+    const it = data.find(d => d.id === el.dataset.tg), t = it && (it.todos || []).find(x => x.id === el.dataset.tid);
+    if(t){ t.done = !t.done; save(data); renderAll(); }
+  }
+});
+
 /* ---- v0.26 segmented control dengan pil yang geser ---- */
 function segMove(th,x1,y1,w1,h1,animate){
   var o=th._o; th._o={x:x1,y:y1,w:w1,h:h1};
   clearTimeout(th._t);
-  if(!animate||!o||o.y!==y1||o.h!==h1||(o.x===x1&&o.w===w1)||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){
+  if(!animate||!o||(o.x===x1&&o.y===y1&&o.w===w1&&o.h===h1)||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){
     th.style.transition='';th.style.width=w1+'px';th.style.height=h1+'px';th.style.transform='translate('+x1+'px,'+y1+'px)';return;}
-  var right=x1>o.x, ux=Math.min(o.x,x1), uw=Math.max(o.x+o.w,x1+w1)-ux;
-  th.style.transition='transform .16s cubic-bezier(.22,1,.36,1),width .16s cubic-bezier(.22,1,.36,1),height .2s,opacity .2s';
-  th.style.transform='translate('+ux+'px,'+y1+'px)';th.style.width=uw+'px';th.style.height=h1+'px';
+  /* v1.28: fase 1 melar ke arah tujuan (union box lama+baru, juga antar baris), fase 2 mengerut dengan pegas */
+  var ux=Math.min(o.x,x1), uy=Math.min(o.y,y1), uw=Math.max(o.x+o.w,x1+w1)-ux, uh=Math.max(o.y+o.h,y1+h1)-uy;
+  var ease='cubic-bezier(.3,.9,.35,1)';
+  th.style.transition='transform .14s '+ease+',width .14s '+ease+',height .14s '+ease+',opacity .2s';
+  th.style.transform='translate('+ux+'px,'+uy+'px)';th.style.width=uw+'px';th.style.height=uh+'px';
   th._t=setTimeout(function(){
-    th.style.transition='transform .5s var(--sp-settle,cubic-bezier(.34,1.36,.64,1)),width .46s var(--sp-soft,cubic-bezier(.22,1,.36,1)),height .3s,opacity .2s';
-    th.style.transform='translate('+x1+'px,'+y1+'px)';th.style.width=w1+'px';},110);
+    th.style.transition='transform .62s var(--sp-settle,cubic-bezier(.34,1.36,.64,1)),width .56s var(--sp-settle,cubic-bezier(.34,1.36,.64,1)),height .5s var(--sp-settle,cubic-bezier(.34,1.36,.64,1)),opacity .2s';
+    th.style.transform='translate('+x1+'px,'+y1+'px)';th.style.width=w1+'px';th.style.height=h1+'px';},95);
 }
 function initSegThumb(host, activeSel){
   if(!host || host.querySelector(':scope > .seg-thumb')) return;
@@ -5135,17 +5368,17 @@ function initSegThumb(host, activeSel){
   th.className = 'seg-thumb instant';
   host.prepend(th);
   let first = true;
-  const place = () => {
+  const place = (anim) => {
     const a = host.querySelector(activeSel);
     if(!a || !a.offsetWidth){ th.style.opacity = 0; first = true; if(!th.classList.contains('instant')) th.classList.add('instant'); return; }
-    segMove(th, a.offsetLeft, a.offsetTop, a.offsetWidth, a.offsetHeight, !first && !th.classList.contains('instant'));
+    segMove(th, a.offsetLeft, a.offsetTop, a.offsetWidth, a.offsetHeight, anim === true && !first && !th.classList.contains('instant'));
     th.style.opacity = 1;
     if(first){ first = false; requestAnimationFrame(() => requestAnimationFrame(() => th.classList.remove('instant'))); }
   };
   // Abaikan perubahan class si pil sendiri, biar observer gak muter terus
-  new MutationObserver(recs => { if(recs.some(r => r.target !== th)) place(); }).observe(host, {subtree:true, attributes:true, attributeFilter:['class']});
-  if(window.ResizeObserver) new ResizeObserver(place).observe(host);
-  place();
+  new MutationObserver(recs => { if(recs.some(r => r.target !== th)) place(true); }).observe(host, {subtree:true, attributes:true, attributeFilter:['class']});
+  if(window.ResizeObserver) new ResizeObserver(() => place(false)).observe(host);
+  place(false);
 }
 initSegThumb(document.getElementById('viewToggle'), 'button.on');
 initSegThumb(document.getElementById('viewSwitch'), 'button.active');
@@ -5153,7 +5386,21 @@ document.querySelectorAll('.type-toggle').forEach(t => initSegThumb(t, '.type-op
 
 /* ---- view switching ---- */
 let currentView = 'board';
+let _svBusy = null, _svTarget = null;
 function switchView(view){
+  if(isProc) view = 'cost';
+  const prev = currentView, pEl = document.getElementById(prev + 'View');
+  _svTarget = view;
+  if(_svBusy){ document.querySelectorAll('#viewSwitch button').forEach(b => b.classList.toggle('active', b.dataset.view === view)); return; }
+  if(reduceMotion || view === prev || !pEl || !pEl.animate || getComputedStyle(pEl).display === 'none'){ switchViewNow(view); return; }
+  /* v1.28: tombol nav langsung geser, view lama pudar halus, baru view baru masuk dengan pegas */
+  document.querySelectorAll('#viewSwitch button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  const an = pEl.animate([{opacity:1, transform:'none', filter:'blur(0px)'},{opacity:0, transform:'translate3d(0,-8px,0) scale(.99)', filter:'blur(2px)'}], {duration:150, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'});
+  _svBusy = an;
+  const done = () => { _svBusy = null; try{ an.cancel(); }catch(e){} switchViewNow(_svTarget); };
+  an.onfinish = done; an.oncancel = () => { _svBusy = null; };
+}
+function switchViewNow(view){
   if(isProc) view = 'cost';
   currentView = view;
   { const sb = document.getElementById('sidebar'); if(sb) sb.scrollTop = 0; }
@@ -5161,19 +5408,28 @@ function switchView(view){
   document.getElementById('boardView').style.display = view === 'board' ? 'flex' : 'none';
   document.getElementById('bauView').style.display = view === 'bau' ? 'flex' : 'none';
   document.getElementById('tasksView').style.display = view === 'tasks' ? 'flex' : 'none';
+  document.getElementById('dashView').style.display = view === 'dash' ? 'flex' : 'none';
   document.getElementById('teamView').style.display = view === 'team' ? 'flex' : 'none';
   document.getElementById('bastView').style.display = view === 'bast' ? 'flex' : 'none';
   document.getElementById('costView').style.display = view === 'cost' ? 'flex' : 'none';
-  document.getElementById('boardFilterPanel').style.display = (view === 'board' || view === 'tasks') ? '' : 'none';
+  document.getElementById('boardFilterPanel').style.display = (view === 'board' || view === 'tasks' || view === 'dash') ? '' : 'none';
   document.getElementById('bauFilterPanel').style.display = 'none';
   if(view === 'board'){ boardKeys = new Set(); numPrev.board = {}; statSig = ''; renderAll(); }
   if(view === 'bau') renderBauAll();
   if(view === 'tasks') renderTasks();
+  if(view === 'dash') renderDash();
   if(view === 'bast') renderBast();
   if(view === 'team'){ teamAnim = true; numPrev.team = {}; renderTeam(); }
   if(view === 'cost'){ csLoad(); const a = csApi(); if(a){ csSyncTheme(); csSyncRO(); a.refreshLink(); if(a.showOverview) a.showOverview(); } }
   const vEl = document.getElementById(view + 'View');
   if(vEl && !reduceMotion){ vEl.classList.remove('view-enter'); void vEl.offsetWidth; vEl.classList.add('view-enter'); }
+  if(!reduceMotion && document.body.animate){
+    const easing = getComputedStyle(document.documentElement).getPropertyValue('--sp-soft').trim() || 'cubic-bezier(.22,1,.36,1)';
+    requestAnimationFrame(() => ['boardFilterPanel','bauFilterPanel'].forEach((id, i) => {
+      const p = document.getElementById(id);
+      if(p && p.offsetParent !== null) p.animate([{opacity:0, transform:'translate3d(0,12px,0)'},{opacity:1, transform:'none'}], {duration:520, easing, delay:60 + i*30, fill:'backwards'});
+    }));
+  }
 }
 document.querySelectorAll('#viewSwitch button').forEach(btn => { btn.onclick = () => switchView(btn.dataset.view); });
 document.getElementById('bauMobileFilterBtn').onclick = openSidebar;
@@ -6347,7 +6603,7 @@ const palOverlay = document.getElementById('palOverlay'), palInput = document.ge
 let palItems = [], palIdx = 0;
 function palSource(){
   const out = [];
-  [['board','Board'],['bau','Target'],['tasks','Tasks'],['team','Tim'],['cost','Cost']].forEach(v => out.push({g:'Menu', t:v[1], s:'', fn: () => switchView(v[0])}));
+  [['board','Board'],['bau','Target'],['dash','Dashboard'],['tasks','Tasks (lama)'],['team','Tim'],['cost','Cost']].forEach(v => out.push({g:'Menu', t:v[1], s:'', fn: () => switchView(v[0])}));
   data.forEach(it => out.push({g:'Project', t:it.name, s:[it.bu, it.service].filter(Boolean).join(' · '), fn: () => { if(currentView !== 'board') switchView('board'); openModal(it.id); }}));
   try{ const a = csApi(); if(a) a.list().forEach(c => out.push({g:'Cost structure', t:c.label, s:c.code || '', fn: () => { switchView('cost'); setTimeout(() => { const x = csApi(); if(x && x.openProject) x.openProject(c.id); }, 60); }})); }catch(e){}
   try{ bauView().rows.filter(l => !l.stub).forEach(l => out.push({g:'Target', t:l.brand + ' · ' + l.metric, s:l.businessUnit, fn: () => { if(l.projId) goTargetFor(l.projId); else { bauShowLegacy = true; switchView('bau'); } }})); }catch(e){}
@@ -7107,7 +7363,7 @@ if(isProc) switchView('cost');
   }).observe(sb, {attributes:true, attributeFilter:['class']});
 
   /* menu aktif ikut URL (#target dst): refresh dan tombol back nggak balik ke Board */
-  const SLUG = {board:'board', bau:'target', tasks:'tasks', team:'tim', cost:'cost'};
+  const SLUG = {board:'board', bau:'target', tasks:'tasks', dash:'dashboard', team:'tim', cost:'cost'};
   const fromHash = () => Object.keys(SLUG).find(k => SLUG[k] === location.hash.slice(1));
   const initial = fromHash();
   const _switch = switchView;
@@ -7472,6 +7728,97 @@ bgid('bastList').addEventListener('change', (e) => {
   }
   .col-empty .ce-ico{display:block;margin:0 auto 8px;width:26px;height:26px;opacity:.55;}
   .col-empty .ce-sub{display:block;margin-top:4px;font-size:11px;opacity:.75;}
+</style>
+<style>
+  /* v1.28: perpindahan view lebih halus dan cair */
+  @keyframes viewIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+  @keyframes navPop{0%{transform:scale(.72) translateY(2px)}100%{transform:none}}
+  .view-enter > *{animation:viewIn .72s var(--sp-soft,cubic-bezier(.22,1,.36,1)) backwards;will-change:transform,opacity;}
+  .view-enter > *:nth-child(1){animation-delay:0s}
+  .view-enter > *:nth-child(2){animation-delay:.05s}
+  .view-enter > *:nth-child(3){animation-delay:.1s}
+  .view-enter > *:nth-child(4){animation-delay:.15s}
+  .view-enter > *:nth-child(5){animation-delay:.2s}
+  .view-enter > *:nth-child(n+6){animation-delay:.24s}
+  @media(max-width:900px){ .view-enter > *{animation-duration:.5s;} @keyframes viewIn{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}} }
+  #viewSwitch.view-switch button svg{transition:transform .5s var(--sp-settle,cubic-bezier(.34,1.36,.64,1));transform-origin:50% 60%;}
+  #viewSwitch.view-switch button.active svg{animation:navPop .62s var(--sp-settle,cubic-bezier(.34,1.36,.64,1));}
+  #viewSwitch.view-switch button{transition:color .25s ease, transform .5s var(--sp-settle,cubic-bezier(.34,1.36,.64,1));}
+  #viewSwitch.view-switch .seg-thumb{will-change:transform,width,height;}
+  @media(prefers-reduced-motion:reduce){ #viewSwitch.view-switch button.active svg{animation:none !important;} }
+</style>
+<style>
+  /* v1.29 Dashboard */
+  #dashView .topbar{flex-wrap:wrap;}
+  .dash-scroll{flex:1;min-height:0;overflow:auto;padding:4px 24px 40px;}
+  .dash-empty{padding:60px 20px;text-align:center;color:var(--ink-faint);}
+  .dk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:6px 0 22px;}
+  .dk{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:18px 20px;min-height:132px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 2px rgba(36,16,25,.04);}
+  .dk-l{font-size:13px;font-weight:600;color:var(--ink-soft);display:flex;align-items:center;gap:8px;justify-content:space-between;}
+  .dk-v{font-size:34px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:4px;}
+  .dk-v small{font-size:13px;font-weight:600;color:var(--ink-faint);letter-spacing:0;margin-left:6px;}
+  .dk-s{font-size:12px;color:var(--ink-faint);margin-top:auto;}
+  .dk-tag,.dp-pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;}
+  .dk-tag.ok,.dp-pill.ok{background:var(--ok-soft);color:var(--ok-text);}
+  .dk-tag.warn,.dp-pill.warn{background:var(--warn-soft);color:var(--warn-text);}
+  .dk-bar{height:8px;border-radius:99px;background:var(--border-soft);overflow:hidden;margin-top:auto;}
+  .dk-bar i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .8s var(--sp-soft,cubic-bezier(.22,1,.36,1));}
+  .dk-bar.adm i{background:var(--tc-orange);}
+  .dk-spark{display:flex;align-items:flex-end;gap:6px;height:44px;margin-top:auto;}
+  .dk-spark i{flex:1;max-width:18px;border-radius:6px;background:var(--border-soft);position:relative;}
+  .dk-spark i{background:var(--tc-blue);opacity:.85;}
+  .dk-spark i.full{background:var(--tc-green);opacity:1;}
+  .db{background:var(--col-bg);border:1px solid var(--border);border-radius:28px;padding:14px;margin-bottom:18px;}
+  .db-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 8px 14px;}
+  .db-name{font-size:20px;font-weight:800;letter-spacing:-.02em;}
+  .db-sub{font-size:12.5px;color:var(--ink-faint);margin-top:2px;}
+  .db-pills{display:flex;gap:8px;flex-wrap:wrap;}
+  .db-pill{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;}
+  .db-pill.adm{background:var(--tc-orange-soft);color:var(--tc-orange);}
+  .db-pill.tech{background:var(--tc-blue-soft);color:var(--tc-blue);}
+  .db-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px;}
+  .dp{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0;}
+  .dp-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
+  .dp-hm{min-width:0;}
+  .dp-name{all:unset;cursor:pointer;font-weight:700;font-size:15px;letter-spacing:-.01em;line-height:1.25;display:block;}
+  .dp-name:hover{color:var(--accent-text);} .dp-name:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
+  .dp-sub{font-size:12px;color:var(--ink-faint);margin-top:3px;}
+  .dp-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .dp-cols.one{grid-template-columns:1fr;}
+  .dp-sec{background:var(--col-bg);border-radius:12px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px;}
+  .dp-sec h4{margin:0 0 2px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px;color:var(--ink-soft);}
+  .dp-sec h4 .dot{width:8px;height:8px;border-radius:50%;} .dot.adm{background:var(--tc-orange);} .dot.tech{background:var(--tc-blue);}
+  .dp-cnt{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink);} .dp-sec h4 .dv-edit{margin-left:4px;}
+  .da-row{display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center;padding:9px 0;border-top:1px solid var(--border-soft);font-size:12.5px;}
+  .da-row:first-of-type{border-top:0;padding-top:2px;}
+  .da-k{justify-self:start;font-weight:800;font-size:11px;letter-spacing:.04em;background:var(--card);border:1px solid var(--border);border-radius:7px;padding:2px 8px;grid-column:1;grid-row:1;}
+  .da-st{font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:99px;grid-column:2;grid-row:1;}
+  .da-no{grid-column:1 / -1;grid-row:2;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px;overflow-wrap:anywhere;min-width:0;}
+  .da-no.miss{font-family:inherit;font-style:italic;color:var(--warn-text);}
+  .da-dt{grid-column:1 / -1;grid-row:3;font-size:11px;color:var(--ink-faint);}
+  .st-none{background:var(--border-soft);color:var(--ink-faint);} .st-proc{background:var(--info-soft);color:var(--info-text);} .st-ok{background:var(--ok-soft);color:var(--ok-text);}
+  .dt-row{padding:5px 0;} .dt-top{display:flex;align-items:baseline;gap:8px;font-size:12.5px;}
+  .dt-lab{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .dt-num{font-variant-numeric:tabular-nums;} .dt-num b{font-size:15px;} .dt-num i{font-style:normal;color:var(--ink-faint);}
+  .dt-pct{font-size:11px;font-weight:800;color:var(--tc-blue);min-width:34px;text-align:right;} .dt-pct.full{color:var(--tc-green);} .dt-pct.low{color:var(--danger-text);}
+  .dt-bar{height:6px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:5px;} .dt-bar i{display:block;height:100%;border-radius:99px;background:var(--tc-blue);transition:width .8s var(--sp-soft,cubic-bezier(.22,1,.36,1));}
+  .dt-bar.full i{background:var(--tc-green);} .dt-bar.low i{background:var(--danger);}
+  .dt-empty{font-size:12px;color:var(--ink-faint);padding:6px 0;}
+  .dp-flow{border-top:1px dashed var(--border);padding-top:12px;}
+  .dp-fl{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;} .dp-fl b{color:var(--ink);font-variant-numeric:tabular-nums;}
+  .dp-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .dp-t{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--card);color:var(--ink-soft);border-radius:99px;padding:4px 10px 4px 8px;font:600 11.5px 'Inter',sans-serif;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s,transform .4s var(--sp-settle,ease);}
+  .dp-t svg{opacity:.25;} .dp-t:hover:not(:disabled){border-color:var(--accent);color:var(--accent-text);} .dp-t:active:not(:disabled){transform:scale(.95);}
+  .dp-t.done{background:var(--done-bg);border-color:var(--done-bd);color:var(--done-ink);} .dp-t.done svg{opacity:1;} .dp-t:disabled{cursor:default;}
+  .adm-r{display:grid;grid-template-columns:96px 1fr 138px 108px 32px;gap:6px;margin-bottom:6px;align-items:center;}
+  .adm-r input,.adm-r select{width:100%;min-width:0;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--ink);font:500 13px 'Inter',sans-serif;}
+  .adm-r input:focus,.adm-r select:focus{outline:2px solid var(--accent);outline-offset:-1px;}
+  .adm-x{border:1px solid var(--border);background:var(--card);color:var(--ink-soft);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1;} .adm-x:disabled{opacity:.3;cursor:not-allowed;}
+  #dashTabs .seg-thumb{background:var(--ink);border-radius:8px;} #dashTabs.seg-host button.on{background:transparent;color:var(--card) !important;}
+  @media(max-width:1200px){.dk-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:900px){.dash-scroll{padding:4px 14px 40px;} .db-grid{grid-template-columns:1fr;} .dp-cols{grid-template-columns:1fr;} .dk-v{font-size:28px;}
+    #dashView .topbar select.sortsel{flex:1 1 45%;} #dashView .top-search{order:5;flex:1 1 100%;} .adm-r{grid-template-columns:1fr 1fr;} .adm-r .adm-x{width:100%;}}
+  @media(max-width:520px){.dk-grid{grid-template-columns:1fr;}}
 </style>
 </body>
 </html>
