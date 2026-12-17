@@ -2609,7 +2609,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.35';
+const APP_VERSION = '1.36';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -2925,7 +2925,7 @@ let confirmAction = null;
 
 // Migrates an item saved before multi-metric support (single metricName/metricUnit/metricValue)
 // into the current shape (metrics: [{name, unit, value}]). Safe to run on already-migrated items.
-const DEFAULT_TODOS = ['Approved Cost structure', 'CL from client', 'SPK to vendor', 'All deliverables approved', 'BAST', 'Request invoicing'];
+const DEFAULT_TODOS = ['Approved cost structure', 'CL from client', 'SPK to vendor', 'All deliverables approved', 'BAST', 'Request invoicing'];
 const DEFAULT_TODO_OLD = {'cost structure':0, 'approved cost structure':0, 'pks/po/spk/cl':1, 'pks/po/spk/cl from client':1, 'cl from client':1, 'spk to vendor':2, 'all deliverables approved':3, 'bast':4, 'request invoicing':5};
 function ensureDefaultTodos(todos, opt){
   todos = Array.isArray(todos) ? todos.map(t => Object.assign({}, t)) : [];
@@ -2961,6 +2961,7 @@ function migrateItem(it){
   if(!Array.isArray(it.todos)) it.todos = [];
   // To-do default di setiap project (sekali per project): label lama diganti nama, yang belum ada ditambah (project yang sudah 100% cuma di-rename).
   if(it.todosV3 !== true){ it.todos = ensureDefaultTodos(it.todos, {skipAdd: (+it.progress || 0) >= 100}); it.todosV3 = true; }
+  it.todos.forEach(t => { if(t && /^approved cost structure$/i.test(String(t.text || '').trim()) && t.text !== 'Approved cost structure') t.text = 'Approved cost structure'; });
   if(typeof it.started !== 'boolean') it.started = hasActivity(it);
   it.assignments = cleanAssignments(it.assignments);
   if(it.progressMode !== 'qty') it.progressMode = 'manual';
@@ -7906,6 +7907,13 @@ document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && bvOpenId 
       .card-fin > div:nth-child(3) .fin-val{font-size:14px;}
     }
   }
+  /* v1.36: pill GPM kena padding-bottom dari .brand (logo), BAST di Dashboard pakai font yang sama, jarak tombol login */
+  .badge-pill.brand{padding:2px 8px;}
+  .stat-mg .badge-pill.brand{padding:2px 7px;}
+  .da-bast .da-no{font-family:inherit;font-size:12.5px;}
+  #adminOverlay .confirm-actions{margin-top:20px;}
+  #adminOverlay #adminPinInput{margin-bottom:0;}
+  #adminOverlay #reviewerNameInput{margin-bottom:0;}
 </style>
 </body>
 </html>
