@@ -2561,7 +2561,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.23';
+const APP_VERSION = '1.24';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -7456,6 +7456,12 @@ bgid('bastList').addEventListener('change', (e) => {
   .bv-set{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 6px;font-size:12.5px;}
   .bv-set input{width:90px;margin-left:6px;}
   @media(max-width:900px){#bastProjSel{display:block;max-width:100%;flex:1 1 100%;order:2;} #bastView .top-search{order:3;flex:1 1 100%;}}
+</style>
+<style>
+  /* v1.24: nav 6 tombol jadi 3 kolom x 2 baris biar teks nggak rapat */
+  #viewSwitch.view-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex-wrap:unset;}
+  #viewSwitch.view-switch button{flex:none;min-width:0;flex-direction:column;gap:4px;padding:9px 4px;font-size:11.5px;white-space:nowrap;}
+  #viewSwitch.view-switch button svg{width:17px;height:17px;}
 </style>
 </body>
 </html>
