@@ -2602,7 +2602,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.29';
+const APP_VERSION = '1.30';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -5191,6 +5191,33 @@ function dashStats(it){
   const todos = it.todos || [], td = todos.filter(t => t.done).length;
   return {docs, ok, missing, gs, tpct, todos, td};
 }
+const CS_OK = {submitted:'Diajukan', deal:'Deal', done:'Selesai'};
+let dashRetry = 0;
+/* v1.30: isi Dashboard = card board yang berjalan + cost structure berstatus Diajukan ke atas */
+function dashPool(){
+  const a = csApi(), cl = a ? a.list() : [], stOf = {};
+  cl.forEach(c => { stOf[c.id] = c.status; });
+  const fs = filterStatus; filterStatus = 'all';
+  let base; try{ base = applyFilters(data); } finally { filterStatus = fs; }
+  const out = [];
+  base.forEach(it => {
+    const running = isStarted(it) && (+it.progress || 0) < 100;
+    const csOk = !!(it.csId && CS_OK[stOf[it.csId]]);
+    if(running || csOk) out.push(it);
+  });
+  if(a){
+    const linked = new Set(data.map(d => d.csId).filter(Boolean));
+    cl.forEach(c => {
+      if(!CS_OK[c.status] || linked.has(c.id)) return;
+      const sm = a.summary(c.id); if(!sm) return;
+      const v = {id:'cs_' + c.id, virtual:true, csId:c.id, name:[sm.client, sm.name].filter(Boolean).join(' | ') || 'Tanpa nama', bu:sm.client || 'Lainnya', pic:'-', service:sm.func || '', revenue:sm.sales || 0, cor:0, manhour:0, todos:[], progressTargets:[], progress:0, started:false};
+      const keep = applyFilters([Object.assign({}, v, {target:'2999-12-31'})]);
+      if(keep.length) out.push(v);
+    });
+  }
+  out.stOf = stOf; out.csReady = !!a;
+  return out;
+}
 function dashFilter(list){
   const q = dashQ.trim().toLowerCase();
   return list.filter(d => {
@@ -5238,29 +5265,31 @@ function dashTechHtml(it, st){
       + (pct != null ? `<div class="dt-bar ${cls}"><i style="width:${Math.min(100, pct)}%"></i></div>` : '') + '</div>';
   }).join('');
 }
-function dashProjHtml(it){
+function dashProjHtml(it, stOf){
   const st = dashStats(it), f = fin(it);
   const showA = dashTab !== 'tech', showT = dashTab !== 'adm';
   const flow = st.todos.map(t => `<button type="button" class="dp-t ${t.done ? 'done' : ''}" ${isAdmin ? `data-tg="${it.id}" data-tid="${t.id}"` : 'disabled'} title="${esc(t.text)}"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${esc(t.text)}</button>`).join('');
   return `<article class="dp">
-    <header class="dp-h"><div class="dp-hm"><button type="button" class="dp-name" data-open="${it.id}">${esc(it.name)}</button><div class="dp-sub">${esc(it.pic || '-')} · ${fmtRp(f.revenue, true)}</div></div>
-      <span class="dp-pill ${st.missing ? 'warn' : 'ok'}">${st.missing ? st.missing + ' nomor kosong' : 'PKS/SPK lengkap'}</span></header>
+    <header class="dp-h"><div class="dp-hm"><button type="button" class="dp-name" ${it.virtual ? `data-cso="${esc(it.csId)}"` : `data-open="${it.id}"`}>${esc(it.name)}</button><div class="dp-sub">${esc(it.pic || '-')} · ${fmtRp(f.revenue, true)}</div></div>
+      <div class="dp-pills">${it.csId && stOf && CS_OK[stOf[it.csId]] ? `<span class="dp-pill cs">Cost: ${CS_OK[stOf[it.csId]]}</span>` : ''}<span class="dp-pill ${st.missing ? 'warn' : 'ok'}">${st.missing ? st.missing + ' nomor kosong' : 'PKS/SPK lengkap'}</span></div></header>
+    ${it.virtual ? `<div class="dp-virt">Belum ada card di board. ${isAdmin ? `<button type="button" class="dp-vb" data-csb="${esc(it.csId)}">Buat card board</button>` : ''}<button type="button" class="dp-vb" data-cso="${esc(it.csId)}">Buka cost structure</button></div>` : ''}
     <div class="dp-cols ${showA && showT ? '' : 'one'}">
-      ${showA ? `<section class="dp-sec"><h4><span class="dot adm"></span>Administrative<span class="dp-cnt">${st.ok}/${st.docs.length}</span>${isAdmin ? `<button type="button" class="dv-edit" data-adm="${it.id}" aria-label="Edit dokumen administrative" title="Edit dokumen administrative">${DASH_PEN}</button>` : ''}</h4>${dashAdmHtml(it, st)}</section>` : ''}
-      ${showT ? `<section class="dp-sec"><h4><span class="dot tech"></span>Technical<span class="dp-cnt">${st.tpct == null ? '-' : st.tpct + '%'}</span>${isAdmin ? `<button type="button" class="dv-edit" data-dvt="${it.id}" aria-label="Edit target dan deliverable" title="Edit target dan deliverable">${DASH_PEN}</button>` : ''}</h4>${dashTechHtml(it, st)}</section>` : ''}
+      ${showA ? `<section class="dp-sec"><h4><span class="dot adm"></span>Administrative<span class="dp-cnt">${st.ok}/${st.docs.length}</span>${isAdmin && !it.virtual ? `<button type="button" class="dv-edit" data-adm="${it.id}" aria-label="Edit dokumen administrative" title="Edit dokumen administrative">${DASH_PEN}</button>` : ''}</h4>${dashAdmHtml(it, st)}</section>` : ''}
+      ${showT ? `<section class="dp-sec"><h4><span class="dot tech"></span>Technical<span class="dp-cnt">${st.tpct == null ? '-' : st.tpct + '%'}</span>${isAdmin && !it.virtual ? `<button type="button" class="dv-edit" data-dvt="${it.id}" aria-label="Edit target dan deliverable" title="Edit target dan deliverable">${DASH_PEN}</button>` : ''}</h4>${dashTechHtml(it, st)}</section>` : ''}
     </div>
     ${st.todos.length ? `<footer class="dp-flow"><div class="dp-fl"><span>Alur task</span><b>${st.td}/${st.todos.length}</b></div><div class="dp-chips">${flow}</div></footer>` : ''}
   </article>`;
 }
 function renderDash(){
   const body = document.getElementById('dashBody'); if(!body) return;
-  const base = applyFilters(data);
+  const base = dashPool();
   dashSyncSel(base);
-  const list = dashFilter(base);
+  const list = dashFilter(base); list.stOf = base.stOf;
+  if(!base.csReady && dashRetry < 12){ dashRetry++; try{ csLoad(); }catch(e){} setTimeout(() => { if(currentView === 'dash') renderDash(); }, 800); }
   const sub = document.getElementById('dashSub');
   const brands = new Set(list.map(d => d.bu || '-'));
-  sub.textContent = `${STATUS_LABEL[filterStatus]} · ${list.length} project, ${brands.size} brand`;
-  if(!list.length){ body.innerHTML = '<div class="dash-empty">Belum ada project yang cocok dengan filter.</div>'; return; }
+  sub.textContent = `${list.length} project, ${brands.size} brand · card yang berjalan dan cost structure Diajukan ke atas${base.csReady ? '' : ' (memuat cost structure...)'}`;
+  if(!list.length){ body.innerHTML = '<div class="dash-empty">Belum ada card yang berjalan atau cost structure berstatus Diajukan ke atas yang cocok dengan filter.</div>'; return; }
   const S = list.map(d => ({d, st: dashStats(d)}));
   const docsAll = S.reduce((a, x) => a + x.st.docs.length, 0), okAll = S.reduce((a, x) => a + x.st.ok, 0), missAll = S.reduce((a, x) => a + x.st.missing, 0);
   const withT = S.filter(x => x.st.tpct != null), tAvg = withT.length ? Math.round(withT.reduce((a, x) => a + x.st.tpct, 0) / withT.length) : null;
@@ -5282,7 +5311,7 @@ function renderDash(){
     const rev = g.reduce((a, x) => a + (fin(x.d).revenue || 0), 0);
     html += `<section class="db"><header class="db-h"><div><div class="db-name">${esc(bu)}</div><div class="db-sub">${g.length} project · ${fmtRp(rev, true)}</div></div>
       <div class="db-pills"><span class="db-pill adm">Administrative ${ok}/${tot}</span><span class="db-pill tech">Technical ${tp == null ? '-' : tp + '%'}</span></div></header>
-      <div class="db-grid">${g.map(x => dashProjHtml(x.d)).join('')}</div></section>`;
+      <div class="db-grid">${g.map(x => dashProjHtml(x.d, list.stOf)).join('')}</div></section>`;
   });
   body.innerHTML = html;
 }
@@ -5336,6 +5365,8 @@ document.getElementById('dashSearchInput').oninput = (e) => { dashQ = e.target.v
 document.getElementById('dashMobileFilterBtn').onclick = openSidebar;
 document.getElementById('dashBody').addEventListener('click', (e) => {
   let el;
+  if((el = e.target.closest('[data-csb]'))) return csToBoard(el.dataset.csb);
+  if((el = e.target.closest('[data-cso]'))){ const id = el.dataset.cso; switchView('cost'); setTimeout(() => { const x = csApi(); if(x && x.openProject) x.openProject(id); }, 450); return; }
   if((el = e.target.closest('[data-adm]'))) return openAdmModal(el.dataset.adm);
   if((el = e.target.closest('[data-dvt]'))) return openDvModal(el.dataset.dvt);
   if((el = e.target.closest('[data-open]'))) return openModal(el.dataset.open);
@@ -5412,12 +5443,12 @@ function switchViewNow(view){
   document.getElementById('teamView').style.display = view === 'team' ? 'flex' : 'none';
   document.getElementById('bastView').style.display = view === 'bast' ? 'flex' : 'none';
   document.getElementById('costView').style.display = view === 'cost' ? 'flex' : 'none';
-  document.getElementById('boardFilterPanel').style.display = (view === 'board' || view === 'tasks' || view === 'dash') ? '' : 'none';
+  document.getElementById('boardFilterPanel').style.display = (view === 'board' || view === 'tasks') ? '' : 'none';
   document.getElementById('bauFilterPanel').style.display = 'none';
   if(view === 'board'){ boardKeys = new Set(); numPrev.board = {}; statSig = ''; renderAll(); }
   if(view === 'bau') renderBauAll();
   if(view === 'tasks') renderTasks();
-  if(view === 'dash') renderDash();
+  if(view === 'dash'){ dashRetry = 0; try{ csLoad(); }catch(e){} renderDash(); }
   if(view === 'bast') renderBast();
   if(view === 'team'){ teamAnim = true; numPrev.team = {}; renderTeam(); }
   if(view === 'cost'){ csLoad(); const a = csApi(); if(a){ csSyncTheme(); csSyncRO(); a.refreshLink(); if(a.showOverview) a.showOverview(); } }
@@ -6125,6 +6156,7 @@ function csLoad(){
     try{ csLastSig = csSig(csPayload()); }catch(e){}
     csResyncLinked(true);
     if(currentView === 'cost') csWin.CSAPI.refreshLink();
+    if(currentView === 'dash') renderDash();
     const f = document.getElementById('f_cs');
     if(f && overlay.classList.contains('show')){ csFillSelect(f, f.value); csUpdateHint(); }
   });
@@ -7819,6 +7851,10 @@ bgid('bastList').addEventListener('change', (e) => {
   @media(max-width:900px){.dash-scroll{padding:4px 14px 40px;} .db-grid{grid-template-columns:1fr;} .dp-cols{grid-template-columns:1fr;} .dk-v{font-size:28px;}
     #dashView .topbar select.sortsel{flex:1 1 45%;} #dashView .top-search{order:5;flex:1 1 100%;} .adm-r{grid-template-columns:1fr 1fr;} .adm-r .adm-x{width:100%;}}
   @media(max-width:520px){.dk-grid{grid-template-columns:1fr;}}
+  .dp-pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+  .dp-pill.cs{background:var(--info-soft);color:var(--info-text);}
+  .dp-virt{background:var(--col-bg);border:1px dashed var(--border);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--ink-soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .dp-vb{border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 12px;font:700 12px 'Inter',sans-serif;cursor:pointer;} .dp-vb:hover{border-color:var(--accent);color:var(--accent-text);}
 </style>
 </body>
 </html>
