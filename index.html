@@ -1728,7 +1728,7 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
       <button type="button" class="active" data-view="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg><span>Board</span></button>
       <button type="button" data-view="bau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Target</span></button>
       <button type="button" data-view="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="9" rx="2"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="2"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="2"/><rect x="3" y="15" width="7.5" height="6" rx="2"/></svg><span>Dashboard</span></button>
-      <button type="button" data-view="bast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>BAST</span></button>
+      
       <button type="button" data-view="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/></svg><span>Tim</span></button>
       <button type="button" data-view="cost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Cost</span></button>
     </div>
@@ -2377,6 +2377,13 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
   </div>
 </div>
 
+<div class="overlay" id="bvOverlay" style="z-index:50;">
+  <div class="modal" style="max-width:720px;">
+    <h2 id="bvTitle">BAST per termin</h2>
+    <div id="bvHost" style="max-height:62vh;overflow:auto;margin:8px -4px 0;padding:0 4px;"></div>
+    <div class="modal-actions"><span></span><button class="btn-primary" id="bvClose" type="button">Selesai</button></div>
+  </div>
+</div>
 <div class="overlay" id="admOverlay">
   <div class="modal" id="admModal" style="max-width:640px;">
     <h2>Dokumen administrative</h2>
@@ -2602,7 +2609,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.31';
+const APP_VERSION = '1.32';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -5248,11 +5255,11 @@ function dashAdmHtml(it, st){
     const dt = d.date ? `<span class="da-dt">${esc(fmtDate ? fmtDate(d.date) : d.date)}</span>` : '';
     return `<div class="da-row"><span class="da-k">${esc(d.kind)}</span>${no}${dt}<span class="da-st st-${d.st}">${ADM_ST[d.st]}</span></div>`;
   });
-  let n = 0; try{ n = bastCountOf(it); }catch(e){}
-  if(n > 0){
+  if(!it.virtual){
+    let n = 0; try{ n = bastCountOf(it); }catch(e){}
     const sg = (it.basts || []).filter(b => b.signed && b.idx <= n).length;
-    const bs = sg >= n ? 'ok' : sg > 0 ? 'proc' : 'none';
-    rows.push(`<div class="da-row"><span class="da-k">BAST</span><span class="da-no">${sg}/${n} termin ditandatangani</span><span class="da-st st-${bs}">${ADM_ST[bs]}</span></div>`);
+    const bs = n && sg >= n ? 'ok' : sg > 0 ? 'proc' : 'none';
+    rows.push(`<div class="da-row da-bast" data-bast="${esc(it.id)}" role="button" tabindex="0" title="Buka BAST per termin"><span class="da-k">BAST</span><span class="da-st st-${bs}">${n ? ADM_ST[bs] : 'Belum diatur'}</span><span class="da-no">${n ? sg + '/' + n + ' termin ditandatangani' : 'Belum ada termin'}<span class="da-go">Buka ›</span></span></div>`);
   }
   return rows.join('');
 }
@@ -5363,8 +5370,10 @@ document.getElementById('dashBrandSel').onchange = (e) => { dashBrand = e.target
 document.getElementById('dashProjSel').onchange = (e) => { dashProj = e.target.value; renderDash(); };
 document.getElementById('dashSearchInput').oninput = (e) => { dashQ = e.target.value; renderDash(); };
 document.getElementById('dashMobileFilterBtn').onclick = openSidebar;
+document.getElementById('dashBody').addEventListener('keydown', (e) => { const r = e.target.closest && e.target.closest('[data-bast]'); if(r && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); bvOpen(r.dataset.bast); } });
 document.getElementById('dashBody').addEventListener('click', (e) => {
   let el;
+  if((el = e.target.closest('[data-bast]'))) return bvOpen(el.dataset.bast);
   if((el = e.target.closest('[data-csb]'))) return csToBoard(el.dataset.csb);
   if((el = e.target.closest('[data-cso]'))){ const id = el.dataset.cso; switchView('cost'); setTimeout(() => { const x = csApi(); if(x && x.openProject) x.openProject(id); }, 450); return; }
   if((el = e.target.closest('[data-adm]'))) return openAdmModal(el.dataset.adm);
@@ -7652,7 +7661,7 @@ function bastCardHtml(item){
 }
 
 /* ===== Menu BAST (v1.19): semua project, pecah BAST per termin tanpa buka form project ===== */
-let bastQ = '', bastProj = '';
+let bastQ = '', bastProj = '', bvOpenId = null;
 function bastTermsOf(item){
   const keep = bastCtx; bastCtx = item;
   try{ return bastTerms(); } finally { bastCtx = keep; }
@@ -7671,19 +7680,9 @@ function bastCommitCtx(){
   it.bastN = bastN; it.basts = bastList.filter(b => b.idx <= bastN).map(b => Object.assign({}, b));
   save(data); renderBast();
 }
-function renderBast(){
-  const box = bgid('bastList'); if(!box) return;
-  const sel = bgid('bastProjSel');
-  const all = data.slice().sort((a, b) => String(a.bu).localeCompare(String(b.bu)) || String(a.name).localeCompare(String(b.name)));
-  if(bastProj && !all.some(d => d.id === bastProj)) bastProj = '';
-  const sig = all.map(d => d.id + d.name).join('|') + '#' + bastProj;
-  if(sel.dataset.sig !== sig){ sel.dataset.sig = sig; sel.innerHTML = '<option value="">Semua project</option>' + all.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join(''); sel.value = bastProj; }
-  const q = bastQ.trim().toLowerCase();
-  const list = all.filter(d => (!bastProj || d.id === bastProj) && (!q || [d.name, d.bu, d.pic, d.service].join(' ').toLowerCase().includes(q)));
-  let signedAll = 0, totalAll = 0;
-  const html = list.map(it => {
+function bastProjHtml(it){
     const T = bastTermsOf(it), n = bastCountOf(it), c = bastClean(it);
-    const signed = c.basts.filter(b => b.signed && b.idx <= n).length; signedAll += signed; totalAll += n;
+    const signed = c.basts.filter(b => b.signed && b.idx <= n).length;
     let rows = '';
     for(let i = 1; i <= n; i++){
       const b = c.basts.find(x => x.idx === i), t = T && T[i - 1];
@@ -7696,9 +7695,23 @@ function renderBast(){
     const setter = T ? `<div class="field-hint">Termin ikut Term of payment di Cost structure (${n} termin).</div>`
       : `<div class="bv-set admin-only"><label>Jumlah termin <input type="number" min="0" max="60" step="1" value="${n || ''}" placeholder="mis. 12" data-vn="${it.id}"></label><span class="field-hint">${n ? '' : 'Isi jumlah termin penagihan, atau tautkan cost structure supaya terisi otomatis.'}</span></div>`;
     return `<div class="bv-proj"><div class="bv-head"><div><div class="bv-name">${esc(it.name)}</div><div class="bv-sub">${esc(it.bu || '')} · ${esc(it.pic || '')}</div></div><div class="bv-cnt">${n ? `BAST ${signed}/${n}` : 'Belum ada termin'}</div></div>${setter}${rows}</div>`;
-  }).join('');
+}
+function renderBast(){
+  const box = bgid('bastList'); if(!box) return;
+  const sel = bgid('bastProjSel');
+  const all = data.slice().sort((a, b) => String(a.bu).localeCompare(String(b.bu)) || String(a.name).localeCompare(String(b.name)));
+  if(bastProj && !all.some(d => d.id === bastProj)) bastProj = '';
+  const sig = all.map(d => d.id + d.name).join('|') + '#' + bastProj;
+  if(sel.dataset.sig !== sig){ sel.dataset.sig = sig; sel.innerHTML = '<option value="">Semua project</option>' + all.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join(''); sel.value = bastProj; }
+  const q = bastQ.trim().toLowerCase();
+  const list = all.filter(d => (!bastProj || d.id === bastProj) && (!q || [d.name, d.bu, d.pic, d.service].join(' ').toLowerCase().includes(q)));
+  let signedAll = 0, totalAll = 0;
+  list.forEach(it => { const n = bastCountOf(it), c = bastClean(it); totalAll += n; signedAll += c.basts.filter(b => b.signed && b.idx <= n).length; });
+  const html = list.map(bastProjHtml).join('');
   bgid('bastSub').textContent = `${list.length} project${totalAll ? ` · ${signedAll}/${totalAll} BAST ditandatangani` : ''}`;
   box.innerHTML = html || '<div class="field-hint" style="padding:20px;">Belum ada project yang cocok.</div>';
+  if(bvOpenId){ const it = data.find(d => d.id === bvOpenId); bgid('bvTitle').textContent = it ? 'BAST per termin · ' + it.name : 'BAST per termin'; }
+  if(typeof currentView !== 'undefined' && currentView === 'dash' && typeof renderDash === 'function') renderDash();
 }
 bgid('bastSearchInput').oninput = (e) => { bastQ = e.target.value; renderBast(); };
 bgid('bastProjSel').onchange = (e) => { bastProj = e.target.value; renderBast(); };
@@ -7718,6 +7731,23 @@ bgid('bastList').addEventListener('change', (e) => {
   it.bastN = n; it.basts = (it.basts || []).filter(b => b.idx <= n);
   save(data); renderBast(); toast(n ? `${n} termin BAST diatur untuk ${it.name}` : 'Termin BAST dihapus');
 });
+
+/* v1.32: BAST per termin dibuka dari Dashboard (menu BAST dihapus dari nav) */
+function bvOpen(id){
+  const it = data.find(d => d.id === id); if(!it) return;
+  bvOpenId = id; bastProj = id;
+  bgid('bvHost').appendChild(bgid('bastList'));
+  bgid('bvOverlay').classList.add('show');
+  renderBast();
+}
+function bvClose(){
+  bgid('bvOverlay').classList.remove('show');
+  const l = bgid('bastList'); if(l) bgid('bastView').appendChild(l);
+  bvOpenId = null; bastProj = '';
+}
+bgid('bvClose').onclick = bvClose;
+bgid('bvOverlay').addEventListener('mousedown', (e) => { if(e.target === bgid('bvOverlay')) bvClose(); });
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && bvOpenId && !bgid('bastOverlay').classList.contains('show')){ e.stopPropagation(); bvClose(); } }, true);
 </script>
 <style>
   /* v1.12: search box lebih kelihatan */
@@ -7855,6 +7885,13 @@ bgid('bastList').addEventListener('change', (e) => {
   .dp-pill.cs{background:var(--info-soft);color:var(--info-text);}
   .dp-virt{background:var(--col-bg);border:1px dashed var(--border);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--ink-soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
   .dp-vb{border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 12px;font:700 12px 'Inter',sans-serif;cursor:pointer;} .dp-vb:hover{border-color:var(--accent);color:var(--accent-text);}
+  #viewSwitch.view-switch{grid-template-columns:repeat(6,minmax(0,1fr));}
+  #viewSwitch.view-switch button{grid-column:span 2;}
+  #viewSwitch.view-switch button:nth-of-type(4),#viewSwitch.view-switch button:nth-of-type(5){grid-column:span 3;}
+  .da-bast{cursor:pointer;border-radius:8px;transition:background-color .18s;} .da-bast:hover{background:var(--card);} .da-bast:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+  .da-go{float:right;font:700 11px 'Inter',sans-serif;color:var(--accent-text);opacity:0;transition:opacity .18s;} .da-bast:hover .da-go,.da-bast:focus-visible .da-go{opacity:1;}
+  #bvHost .bv-scroll{padding:0;overflow:visible;}
+  #bvHost .bv-head > div:first-child{display:none;} #bvHost .bv-head{justify-content:flex-end;}
 </style>
 </body>
 </html>
