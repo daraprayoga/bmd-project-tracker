@@ -1691,6 +1691,15 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
   @media (prefers-reduced-transparency:reduce){.look-pop{background:var(--card);}}
 </style>
 <script>try{var __l=JSON.parse(localStorage.getItem('bmd-look3')||'{}');if(__l.wall===0)document.documentElement.classList.add('no-wall');if(__l.glass===0)document.documentElement.classList.add('no-glass');}catch(e){}</script>
+<style>
+  .bast-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+  .bast-row .bt{font-weight:700;min-width:64px;}
+  .bast-row .bs{flex:1;min-width:0;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bast-row .bs.ok{color:var(--ok-text);} .bast-row .bs.warn{color:var(--warn-text);}
+  .bast-row .btn-secondary{padding:6px 10px;font-size:12px;flex-shrink:0;}
+  .card-bast{font-size:11.5px;color:var(--ink-soft);margin-top:6px;}
+  .card-bast.all-done{color:var(--ok-text);}
+</style>
 </head>
 <body>
 <div class="look-pop" id="lookPop" role="dialog" aria-label="Pengaturan tampilan" hidden>
@@ -2163,6 +2172,14 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
       Add to-do
     </button>
 
+    <div class="section-label">BAST per termin <span style="text-transform:none;font-weight:500;color:var(--ink-faint);">(opsional, sesuai pembagian penagihan)</span></div>
+    <div class="field">
+      <label for="f_bast_n">Jumlah termin penagihan</label>
+      <input type="number" id="f_bast_n" min="0" max="60" step="1" placeholder="mis. 12 untuk project 1 tahun ditagih bulanan">
+      <div class="field-hint">Kosong atau 0 kalau nggak pakai termin. Tiap termin dapat BAST sendiri (1/12, 2/12, dst). Nilai default per termin = revenue project dibagi jumlah termin, bisa diubah per BAST.</div>
+    </div>
+    <div id="bastRows"></div>
+
     <div class="section-label">Timeline &amp; dependensi <span style="text-transform:none;font-weight:500;color:var(--ink-faint);">(opsional, urutan fase antar workstream)</span></div>
     <div id="tlSec"><div id="tlSecInfo"></div><button type="button" class="btn-secondary" id="tlOpenBtn">Buat timeline</button></div>
 
@@ -2173,6 +2190,41 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
         <button class="btn-primary" id="modalSave">Simpan</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="bastOverlay" style="z-index:60;">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bastTitle">
+    <h2 id="bastTitle">BAST termin</h2>
+    <div class="field-hint" id="bastSub" style="margin:-8px 0 12px;"></div>
+    <div class="field-row">
+      <div class="field"><label for="bf_no">Nomor BAST</label><input type="text" id="bf_no" placeholder="mis. 012/BAST/AGIT/XII/2026"></div>
+      <div class="field"><label for="bf_date">Tanggal BAST</label><input type="date" id="bf_date"></div>
+    </div>
+    <div class="field"><label for="bf_ref">Dasar dokumen <span style="font-weight:500;color:var(--ink-faint);">(PO / SPK / PKS / CL, nomor dan tanggal)</span></label><input type="text" id="bf_ref" placeholder="mis. PO No. 4500123456 tanggal 2 Januari 2026"></div>
+    <div class="field"><label for="bf_work">Uraian pekerjaan termin ini</label><textarea id="bf_work" rows="3" style="width:100%;resize:vertical;font:inherit;"></textarea></div>
+    <div class="field"><label for="bf_amt">Nilai tagihan termin (Rp, sebelum PPN)</label><input type="number" id="bf_amt" min="0" step="1" placeholder="0"><div class="field-hint" id="bf_amt_hint"></div></div>
+    <div class="section-label">Pihak Pertama (AGIT)</div>
+    <div class="field-row">
+      <div class="field"><label for="bf_p1n">Nama</label><input type="text" id="bf_p1n"></div>
+      <div class="field"><label for="bf_p1t">Jabatan</label><input type="text" id="bf_p1t"></div>
+    </div>
+    <div class="section-label">Pihak Kedua (klien)</div>
+    <div class="field"><label for="bf_p2o">Perusahaan / unit</label><input type="text" id="bf_p2o"></div>
+    <div class="field-row">
+      <div class="field"><label for="bf_p2n">Nama</label><input type="text" id="bf_p2n"></div>
+      <div class="field"><label for="bf_p2t">Jabatan</label><input type="text" id="bf_p2t"></div>
+    </div>
+    <label class="paidmktg-toggle" style="margin-top:6px;"><input type="checkbox" id="bf_signed"><span>Sudah ditandatangani kedua pihak</span></label>
+    <div class="modal-actions">
+      <div style="display:flex;gap:10px;align-items:center;"><button type="button" class="btn-delete-text" id="bf_del">Hapus BAST ini</button></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-secondary" id="bf_print">Cetak / PDF</button>
+        <button type="button" class="btn-secondary" id="bf_cancel">Batal</button>
+        <button type="button" class="btn-primary" id="bf_save">Simpan</button>
+      </div>
+    </div>
+    <div class="field-hint" style="margin-top:8px;">BAST ikut tersimpan ke project saat lo klik Simpan di form project.</div>
   </div>
 </div>
 
@@ -2482,7 +2534,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.09';
+const APP_VERSION = '1.10';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -3185,7 +3237,7 @@ function cardHtml(item){
     </div>
     ${dvBlockHtml(item)}
     <div class="card-meta">${timeBadge}${typeof tlChip === 'function' ? tlChip(item) : ''}${isAdmin && st === 'new' ? `<button type="button" class="card-start" data-start="${item.id}">Mulai</button>` : ''}</div>
-    ${todoSummary}
+    ${todoSummary}${typeof bastCardHtml === 'function' ? bastCardHtml(item) : ''}
   </div>`;
 }
 
@@ -3503,6 +3555,7 @@ document.getElementById('importFile').onchange = (e) => {
                 value: (m && m.value != null && m.value !== '') ? Number(m.value) : null
               })).filter(m => m.name)
             : (it.metricName ? [{name:String(it.metricName), unit:String(it.metricUnit||''), value: it.metricValue != null ? Number(it.metricValue) : null}] : []),
+          ...bastClean(it),
           todosSeeded: true, todosV3: true,
           todos: (Array.isArray(it.todos)
             ? it.todos.map(x => ({
@@ -3944,6 +3997,7 @@ function openModal(id){
   applyPaidMktgUI(it ? !!it.isPaidMarketing : false);
   renderMetricRows(it ? it.metrics : []);
   renderTodoRows(it ? (it.todos || []) : ensureDefaultTodos([]));
+  if(typeof bastLoad === 'function') bastLoad(it);
   document.getElementById('modalDelete').style.visibility = it ? 'visible' : 'hidden';
   document.getElementById('modalComments').style.visibility = it ? 'visible' : 'hidden';
   updateCalc();
@@ -4004,7 +4058,8 @@ document.getElementById('modalSave').onclick = () => {
     mhLines: mhLines.map(l => ({label: l.label, cost: l.cost})),
     metrics: collectMetrics(),
     todosSeeded: true, todosV3: true,
-    todos: collectTodos()
+    todos: collectTodos(),
+    ...bastPayload()
   };
   if(editingId){
     Object.assign(data.find(d => d.id === editingId), payload);
@@ -4071,6 +4126,7 @@ document.addEventListener('keydown', (e) => {
     else if(catalogOverlay.classList.contains('show')) closeCatalogModal();
     else if(typeof bauOverlay !== 'undefined' && bauOverlay.classList.contains('show')) closeBauModal();
     else if(typeof dvOverlay !== 'undefined' && dvOverlay.classList.contains('show')) closeDvModal();
+    else if(document.getElementById('bastOverlay').classList.contains('show')) bastClose();
     else if(cfOverlay.classList.contains('show')) closeConfirm();
     else if(gid('relinkOverlay').classList.contains('show')) gid('relinkCancel').click();
     else if(overlay.classList.contains('show')) closeModal();
@@ -6867,6 +6923,193 @@ if(isProc) switchView('cost');
   var f=document.getElementById('costFrame');if(f)f.addEventListener('load',frameSync);
   sync();
 })();
+</script>
+<script>
+/* BAST per termin (v1.10) */
+let bastN = 0, bastList = [], bastEdit = null, bastItemName = '', bastItemBu = '', bastRev = 0;
+const bgid = (i) => document.getElementById(i);
+function bastClean(it){
+  const n = Math.max(0, Math.min(60, Math.floor(+it.bastN) || 0));
+  const S = (v, m) => String(v == null ? '' : v).slice(0, m || 400);
+  const list = (Array.isArray(it.basts) ? it.basts : []).map(b => ({
+    idx: Math.floor(+b.idx) || 0, no: S(b.no, 80), date: /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : '',
+    ref: S(b.ref), work: S(b.work, 2000), amount: Math.max(0, +b.amount || 0),
+    p1n: S(b.p1n), p1t: S(b.p1t), p2o: S(b.p2o), p2n: S(b.p2n), p2t: S(b.p2t), signed: !!b.signed
+  })).filter(b => b.idx >= 1 && b.idx <= n);
+  return {bastN: n, basts: list};
+}
+function bastPayload(){
+  if(!isAdmin) return {};
+  const n = Math.max(0, Math.min(60, Math.floor(+bgid('f_bast_n').value) || 0));
+  return bastClean({bastN: n, basts: bastList});
+}
+function bastLoad(it){
+  const c = bastClean(it || {});
+  bastN = c.bastN; bastList = c.basts.map(b => Object.assign({}, b));
+  bastItemName = it ? it.name : ''; bastItemBu = it ? (it.bu || '') : '';
+  bastRev = it ? fin(it).revenue : 0;
+  bgid('f_bast_n').value = bastN || '';
+  bastRender();
+}
+function bastShare(idx){
+  const n = bastN || 1;
+  const base = Math.floor(bastRev / n);
+  return idx === n ? bastRev - base * (n - 1) : base;
+}
+function bastRender(){
+  const n = Math.max(0, Math.min(60, Math.floor(+bgid('f_bast_n').value) || 0));
+  bastN = n;
+  const box = bgid('bastRows');
+  if(!n){ box.innerHTML = ''; return; }
+  let h = '';
+  for(let i = 1; i <= n; i++){
+    const b = bastList.find(x => x.idx === i);
+    const st = !b ? '<span class="bs">Belum dibuat</span>' : b.signed ? `<span class="bs ok">Ditandatangani${b.no ? ' · ' + esc(b.no) : ''}</span>` : `<span class="bs warn">Draft${b.no ? ' · ' + esc(b.no) : ''}</span>`;
+    h += `<div class="bast-row"><span class="bt">${i}/${n}</span>${st}`
+      + (b ? `<button type="button" class="btn-secondary" data-bprint="${i}">Cetak</button>` : '')
+      + `<button type="button" class="btn-secondary ${b ? '' : 'admin-only'}" data-bedit="${i}">${b ? (isAdmin ? 'Edit' : 'Lihat') : 'Buat'}</button></div>`;
+  }
+  const extra = bastList.filter(b => b.idx > n).length;
+  if(extra) h += `<div class="field-hint" style="color:var(--warn-text);">${extra} BAST di atas termin ${n} akan dihapus saat project disimpan.</div>`;
+  box.innerHTML = h;
+}
+bgid('f_bast_n').addEventListener('input', bastRender);
+bgid('bastRows').addEventListener('click', (e) => {
+  const p = e.target.closest('[data-bprint]'), ed = e.target.closest('[data-bedit]');
+  if(p){ const b = bastList.find(x => x.idx === +p.dataset.bprint); if(b) bastPrint(b); }
+  else if(ed) bastOpen(+ed.dataset.bedit);
+});
+function bastOpen(idx){
+  bastEdit = idx;
+  const n = bastN, b = bastList.find(x => x.idx === idx);
+  const prev = bastList.slice().sort((a, c) => c.idx - a.idx).find(x => x.idx !== idx) || {};
+  bgid('bastTitle').textContent = `BAST termin ${idx}/${n}`;
+  bgid('bastSub').textContent = bastItemName || 'Project baru';
+  bgid('bf_no').value = b ? b.no : '';
+  bgid('bf_date').value = b ? b.date : todayStr();
+  bgid('bf_ref').value = b ? b.ref : (prev.ref || '');
+  bgid('bf_work').value = b ? b.work : `Pekerjaan ${bastItemName || 'project'} untuk periode termin ${idx} dari ${n}.`;
+  bgid('bf_amt').value = b ? b.amount : (bastRev ? bastShare(idx) : '');
+  bgid('bf_amt_hint').textContent = bastRev ? `Default: revenue ${fmtRp(bastRev)} dibagi ${n} termin = ${fmtRp(bastShare(idx))}.` : 'Revenue project belum ada, isi nilai manual kalau perlu.';
+  bgid('bf_p1n').value = b ? b.p1n : (prev.p1n || '');
+  bgid('bf_p1t').value = b ? b.p1t : (prev.p1t || '');
+  bgid('bf_p2o').value = b ? b.p2o : (prev.p2o || bastItemBu);
+  bgid('bf_p2n').value = b ? b.p2n : (prev.p2n || '');
+  bgid('bf_p2t').value = b ? b.p2t : (prev.p2t || '');
+  bgid('bf_signed').checked = b ? b.signed : false;
+  bgid('bf_del').style.visibility = (b && isAdmin) ? 'visible' : 'hidden';
+  bgid('bf_save').style.display = isAdmin ? '' : 'none';
+  bgid('bastOverlay').querySelector('.modal').classList.toggle('readonly', !isAdmin);
+  bgid('bastOverlay').classList.add('show');
+  setTimeout(() => bgid('bf_no').focus(), 50);
+}
+function bastClose(){ bgid('bastOverlay').classList.remove('show'); bastEdit = null; }
+function bastRead(){
+  return {idx: bastEdit, no: bgid('bf_no').value.trim(), date: bgid('bf_date').value, ref: bgid('bf_ref').value.trim(),
+    work: bgid('bf_work').value.trim(), amount: Math.max(0, +bgid('bf_amt').value || 0),
+    p1n: bgid('bf_p1n').value.trim(), p1t: bgid('bf_p1t').value.trim(), p2o: bgid('bf_p2o').value.trim(),
+    p2n: bgid('bf_p2n').value.trim(), p2t: bgid('bf_p2t').value.trim(), signed: bgid('bf_signed').checked};
+}
+bgid('bf_cancel').onclick = bastClose;
+bgid('bf_save').onclick = () => {
+  if(!isAdmin || !bastEdit) return;
+  const b = bastRead();
+  bastList = bastList.filter(x => x.idx !== b.idx).concat(b).sort((x, y) => x.idx - y.idx);
+  bastRender(); bastClose(); toast(`BAST ${b.idx}/${bastN} disimpan di form. Klik Simpan project buat menyimpan permanen.`, 4500);
+};
+bgid('bf_del').onclick = () => {
+  if(!isAdmin || !bastEdit) return;
+  const i = bastEdit;
+  bastList = bastList.filter(x => x.idx !== i); bastRender(); bastClose();
+};
+bgid('bf_print').onclick = () => bastPrint(bastRead());
+
+/* terbilang rupiah */
+function bastTb(n){
+  const s = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+  n = Math.floor(n);
+  if(n < 12) return s[n];
+  if(n < 20) return bastTb(n - 10) + ' belas';
+  if(n < 100) return bastTb(Math.floor(n / 10)) + ' puluh' + (n % 10 ? ' ' + bastTb(n % 10) : '');
+  if(n < 200) return 'seratus' + (n % 100 ? ' ' + bastTb(n % 100) : '');
+  if(n < 1000) return bastTb(Math.floor(n / 100)) + ' ratus' + (n % 100 ? ' ' + bastTb(n % 100) : '');
+  if(n < 2000) return 'seribu' + (n % 1000 ? ' ' + bastTb(n % 1000) : '');
+  const units = [[1e12, 'triliun'], [1e9, 'miliar'], [1e6, 'juta'], [1e3, 'ribu']];
+  for(const [u, name] of units){
+    if(n >= u) return bastTb(Math.floor(n / u)) + ' ' + name + (n % u ? ' ' + bastTb(n % u) : '');
+  }
+  return '';
+}
+function bastTerbilang(n){ n = Math.round(+n || 0); return n === 0 ? 'nol rupiah' : bastTb(n) + ' rupiah'; }
+
+function bastHtml(b){
+  const n = bastN, E = esc;
+  const d = b.date ? new Date(b.date + 'T00:00:00') : null;
+  const hari = d ? d.toLocaleDateString('id-ID', {weekday: 'long'}) : '...........';
+  const tgl = d ? d.getDate() : '....';
+  const bln = d ? d.toLocaleDateString('id-ID', {month: 'long'}) : '...........';
+  const thn = d ? d.getFullYear() : '....';
+  const dl = d ? d.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}) : '...........';
+  const blank = (v, w) => v ? E(v) : '<span style="display:inline-block;min-width:' + (w || 160) + 'px;border-bottom:1px dotted #000;">&nbsp;</span>';
+  const nm = bastItemName || 'project';
+  const amt = b.amount ? `<tr><td style="width:150px">Nilai tagihan termin</td><td>: <b>${E(fmtRp(b.amount))}</b> (${E(bastTerbilang(b.amount))}) belum termasuk PPN</td></tr>` : '';
+  return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>BAST ${E(nm)} termin ${b.idx}-${n}</title>
+<style>
+@page{size:A4;margin:22mm 20mm;}
+*{box-sizing:border-box;}
+body{font:11pt/1.55 "Times New Roman",Times,serif;color:#000;margin:0;}
+h1{font-size:13pt;text-align:center;margin:0;text-transform:uppercase;letter-spacing:.02em;}
+.no{text-align:center;margin:2px 0 18px;}
+p{margin:0 0 10px;text-align:justify;}
+table.i{border-collapse:collapse;margin:0 0 10px 18px;} table.i td{vertical-align:top;padding:1px 6px 1px 0;}
+table.sg{width:100%;margin-top:26px;border-collapse:collapse;text-align:center;page-break-inside:avoid;} table.sg td{width:50%;vertical-align:top;padding:0 10px;}
+.sp{height:78px;} .nmx{font-weight:bold;text-decoration:underline;}
+</style></head><body>
+<h1>Berita Acara Serah Terima Pekerjaan</h1>
+<div class="no">Nomor: ${blank(b.no, 220)}<br>Termin ${b.idx} dari ${n}</div>
+<p>Pada hari ini, ${E(hari)}, tanggal ${E(String(tgl))} bulan ${E(bln)} tahun ${E(String(thn))}, yang bertanda tangan di bawah ini:</p>
+<table class="i">
+<tr><td>1.</td><td style="width:90px">Nama</td><td>: ${blank(b.p1n)}</td></tr>
+<tr><td></td><td>Jabatan</td><td>: ${blank(b.p1t)}</td></tr>
+<tr><td></td><td colspan="2">Dalam hal ini bertindak untuk dan atas nama <b>PT Astra Graphia Information Technology</b>, selanjutnya disebut <b>PIHAK PERTAMA</b>.</td></tr>
+<tr><td style="padding-top:8px">2.</td><td style="padding-top:8px">Nama</td><td style="padding-top:8px">: ${blank(b.p2n)}</td></tr>
+<tr><td></td><td>Jabatan</td><td>: ${blank(b.p2t)}</td></tr>
+<tr><td></td><td colspan="2">Dalam hal ini bertindak untuk dan atas nama <b>${blank(b.p2o, 200)}</b>, selanjutnya disebut <b>PIHAK KEDUA</b>.</td></tr>
+</table>
+<p>${b.ref ? `Berdasarkan ${E(b.ref)}, ` : ''}PIHAK PERTAMA telah melaksanakan dan menyerahkan pekerjaan <b>${E(nm)}</b> untuk <b>termin ${b.idx} dari ${n}</b>, dan PIHAK KEDUA menyatakan telah menerima hasil pekerjaan tersebut dengan baik, dengan rincian sebagai berikut:</p>
+<table class="i" style="margin-left:18px;width:calc(100% - 18px);">
+<tr><td style="width:150px">Pekerjaan</td><td>: ${E(nm)}</td></tr>
+<tr><td>Termin</td><td>: ${b.idx} dari ${n}</td></tr>
+<tr><td>Uraian</td><td style="white-space:pre-wrap">: ${E(b.work)}</td></tr>
+${amt}
+</table>
+<p>Dengan ditandatanganinya Berita Acara ini, PIHAK PERTAMA dapat menerbitkan tagihan untuk termin tersebut sesuai ketentuan pembayaran yang berlaku.</p>
+<p>Demikian Berita Acara Serah Terima ini dibuat dalam rangkap 2 (dua) yang masing-masing mempunyai kekuatan hukum yang sama, pada ${E(dl)}.</p>
+<table class="sg"><tr>
+<td><b>PIHAK PERTAMA</b><br>PT Astra Graphia Information Technology<div class="sp"></div><div class="nmx">${blank(b.p1n, 150)}</div>${E(b.p1t)}</td>
+<td><b>PIHAK KEDUA</b><br>${E(b.p2o) || '&nbsp;'}<div class="sp"></div><div class="nmx">${blank(b.p2n, 150)}</div>${E(b.p2t)}</td>
+</tr></table>
+</body></html>`;
+}
+function bastPrint(b){
+  const f = document.createElement('iframe');
+  f.setAttribute('aria-hidden', 'true');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  document.body.appendChild(f);
+  f.onload = () => {
+    const t = document.title;
+    try{ document.title = `BAST ${bastItemName} termin ${b.idx}-${bastN}`; f.contentWindow.focus(); f.contentWindow.print(); }
+    catch(e){ toast('Dialog cetak gagal dibuka'); }
+    document.title = t;
+    setTimeout(() => f.remove(), 60000);
+  };
+  f.srcdoc = bastHtml(b);
+}
+function bastCardHtml(item){
+  const n = Math.floor(+item.bastN) || 0; if(!n) return '';
+  const signed = (item.basts || []).filter(b => b.signed && b.idx <= n).length;
+  return `<div class="card-bast ${signed === n ? 'all-done' : ''}">BAST ${signed}/${n} ditandatangani</div>`;
+}
 </script>
 </body>
 </html>
