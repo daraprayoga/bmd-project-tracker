@@ -1997,6 +1997,7 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
   <div class="modal" role="dialog" aria-modal="true">
     <h2 id="modalTitle">Project baru</h2>
     <div class="modal-readonly-hint" id="modalReadonlyHint" style="display:none;">Mode lihat aja &middot; login admin buat edit.</div>
+    <div class="field-hint" id="modalLastEdit" style="margin:-8px 0 12px;display:none;"></div>
 
     <div class="field">
       <label for="f_name">Nama project</label>
@@ -2531,14 +2532,16 @@ const RTDB_PATH = 'dmd-tracker/board';
 const ADMIN_PIN = '7777';
 const PROC_PIN = '4343'; // Business team (procurement): cuma lihat vendor & external cost
 const REVIEW_PIN_DEFAULT = '2311';
+// Manager: login pakai PIN pribadi, hak edit sama kayak admin, nama tercatat di tiap perubahan. Restore dari file cuma admin utama.
+const MANAGERS = [{name:'Dityo', pin:'8080'}, {name:'Afrizal', pin:'2901'}];
 const CMT_PATH = 'dmd-tracker/comments';
 const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.12';
+const APP_VERSION = '1.14';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
-let db = null, boardRef = null, cloudReady = false;
+let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
 // Blocks every push until the first cloud snapshot has landed, so stale local data
 // (seed data, an old browser, a month-rollover reset) can never overwrite the cloud.
@@ -2561,7 +2564,7 @@ function initFirebase(){
     cloudReady = true;
     cmtSubscribe();
     updateSyncHint();
-    boardRef.on('value', snap => {
+    boardRef.on('value', applyCloudSnap = snap => {
       const val = snap.val();
       const firstSnap = !cloudSynced;
       if(pendingWrites > 0 && !firstSnap){ updateSyncHint(); return; }
@@ -2577,6 +2580,7 @@ function initFirebase(){
         if(val.cost){ csLastCloud = val.cost; csApplyCloud(val.cost); }
         // data board dari cloud bisa basi: sinkron ulang angka project tertaut sebelum render, supaya nggak kedip balik ke angka lama
         const foreignWrite = !firstSnap && val.updatedAt && !csMyWrites.has(val.updatedAt);
+        mergeBaseReset();
         const nFix = csResyncLinked(firstSnap);
         if(isAdmin && foreignWrite){
           const wr = String(val.writer || '');
@@ -2593,6 +2597,7 @@ function initFirebase(){
         }catch(e){}
         renderAll();
         if(typeof currentView !== 'undefined' && currentView === 'bau') renderBauAll();
+        mergeBaseReset();
       } else if(isAdmin && firstSnap){
         pushToCloud();
       }
@@ -2609,34 +2614,78 @@ function initFirebase(){
     updateSyncHint();
   }
 }
+// ===== Gabung edit antar orang (v1.13) =====
+// Dulu tiap simpan menimpa seluruh board (last write wins). Sekarang simpan = transaksi: project yang gue ubah
+// diambil dari gue, project lain tetap versi server. Dua orang edit project berbeda nggak saling timpa.
+const MB_SECS = ['catalog', 'catalogRate', 'marginTargets', 'team', 'cost', 'bau'];
+const mbJ = (o) => JSON.stringify(o === undefined ? null : o);
+const mbStrip = (it) => { const c = Object.assign({}, it); delete c.updBy; delete c.updAt; return mbJ(c); };
+let mbItems = new Map(), mbSecs = {};
+function boardSections(){
+  return {
+    catalog: catalogData,
+    catalogRate: Number.isFinite(+catalogRate) ? +catalogRate : 99000,
+    marginTargets: {min: MARGIN_MIN, healthy: MARGIN_HEALTHY},
+    team: teamState,
+    cost: csPayload() || csLastCloud || undefined,
+    bau: (typeof bauData !== 'undefined' ? bauData : [])
+  };
+}
+function mergeBaseReset(){
+  mbItems = new Map(); data.forEach(it => mbItems.set(it.id, mbStrip(it)));
+  const sc = boardSections(); mbSecs = {};
+  MB_SECS.forEach(k => { mbSecs[k] = mbJ(JSON.parse(mbJ(sc[k]))); });
+  if(csLastCloud) mbSecs.cost = mbJ(csLastCloud);
+}
 function pushToCloud(){
   if(!cloudReady || !boardRef || !cloudSynced) return;
-  let payload;
+  let payload, changed = new Set(), deleted = [], secChanged = {};
   try{
+    // Stempel siapa yang ngubah project mana (berdasarkan beda dengan versi server terakhir)
+    const who = editorName || (isAdmin ? 'Admin' : ''), now = Date.now();
+    data.forEach(it => { if(mbItems.get(it.id) !== mbStrip(it)){ changed.add(it.id); if(who){ it.updBy = who; it.updAt = now; } } });
+    const ids = new Set(data.map(it => it.id));
+    mbItems.forEach((v, id) => { if(!ids.has(id)) deleted.push(id); });
     // Lewat JSON dulu: undefined dibuang dan NaN/Infinity jadi null. Firebase melempar error kalau nemu nilai begini,
     // dan error itu dulu bisa bikin proses simpan berhenti sebelum modal nutup dan board ke-render ulang.
-    payload = JSON.parse(JSON.stringify({
-      items: data, catalog: catalogData,
-      catalogRate: Number.isFinite(+catalogRate) ? +catalogRate : 99000,
-      marginTargets: {min: MARGIN_MIN, healthy: MARGIN_HEALTHY},
-      team: teamState,
-      cost: csPayload() || csLastCloud || undefined,
-      bau: (typeof bauData !== 'undefined' ? bauData : []),
+    payload = JSON.parse(JSON.stringify(Object.assign({
+      items: data,
       updatedAt: Date.now(),
       writer: 'v' + APP_VERSION + '-' + CLIENT_TAG
-    }));
+    }, boardSections())));
+    MB_SECS.forEach(k => { if(mbJ(payload[k]) !== mbSecs[k]) secChanged[k] = true; });
   }catch(e){ console.error(e); toast('Gagal menyiapkan data sync: ' + e.message, 7000); return; }
   try{ csMyWrites.add(payload.updatedAt); if(csMyWrites.size > 80) csMyWrites.delete(csMyWrites.values().next().value); }catch(e){}
   pendingWrites++; updateSyncHint();
-  const ok = () => { pendingWrites = Math.max(0, pendingWrites - 1); if(pendingWrites === 0){ syncErr = false; lastSavedAt = Date.now(); updateSyncHint(); } };
+  const done = () => { pendingWrites = Math.max(0, pendingWrites - 1); if(pendingWrites === 0){ syncErr = false; lastSavedAt = Date.now(); updateSyncHint(); } };
   const fail = (e) => {
     pendingWrites = Math.max(0, pendingWrites - 1);
     syncErr = true; updateSyncHint();
     console.error('RTDB write gagal', e);
     toast('Gagal sync ke cloud: ' + ((e && (e.code || e.message)) || e) + '. Perubahan terakhir cuma ada di browser ini.', 8000);
   };
-  try{ Promise.resolve(boardRef.set(payload)).then(ok, fail); }
-  catch(e){ fail(e); }
+  const merge = (cur) => {
+    if(!cur || typeof cur !== 'object') return payload;
+    const order = []; const byId = new Map();
+    (Array.isArray(cur.items) ? cur.items : []).forEach(it => { if(it && it.id){ byId.set(it.id, it); order.push(it.id); } });
+    deleted.forEach(id => { byId.delete(id); });
+    payload.items.forEach(it => { if(changed.has(it.id)){ if(!byId.has(it.id)) order.push(it.id); byId.set(it.id, it); } });
+    const out = Object.assign({}, cur, {items: order.filter(id => byId.has(id)).map(id => byId.get(id)), updatedAt: payload.updatedAt, writer: payload.writer});
+    MB_SECS.forEach(k => { if(secChanged[k] || !(k in cur)){ if(payload[k] !== undefined) out[k] = payload[k]; } });
+    return out;
+  };
+  try{
+    boardRef.transaction(merge, (err, committed, snap) => {
+      if(err){ fail(err); return; }
+      if(committed){
+        changed.forEach(id => { const it = payload.items.find(x => x.id === id); if(it) mbItems.set(id, mbStrip(it)); });
+        deleted.forEach(id => mbItems.delete(id));
+        MB_SECS.forEach(k => { if(secChanged[k]) mbSecs[k] = mbJ(payload[k]); });
+      }
+      done();
+      if(committed && snap && pendingWrites === 0 && applyCloudSnap){ try{ applyCloudSnap(snap); }catch(e){ console.error(e); } }
+    }, false);
+  }catch(e){ fail(e); }
 }
 let lastSavedAt = 0;
 window.addEventListener('online', () => updateSyncHint());
@@ -2740,12 +2789,13 @@ function seedData(){
 
 let isAdmin = sessionStorage.getItem('dmd-admin') === '1';
 let isProc = !isAdmin && sessionStorage.getItem('dmd-proc') === '1';
+let editorName = isAdmin ? (sessionStorage.getItem('dmd-editor') || '') : '';
 let reviewer = isAdmin ? '' : (sessionStorage.getItem('dmd-reviewer') || '');
 if(!isAdmin && !reviewer) isProc = false;
 /* Auto logout: sesi PIN yang idle >= 10 menit dilepas, termasuk kalau tab dibuka lagi setelah lewat batas itu */
 const IDLE_MS = 10 * 60 * 1000;
 let idleLast = Date.now(), idleWarned = false;
-(function(){ try{ const last = +sessionStorage.getItem('dmd-last') || 0; if((isAdmin || isProc || reviewer) && last && Date.now() - last >= IDLE_MS){ isAdmin = false; isProc = false; reviewer = ''; ['dmd-admin', 'dmd-proc', 'dmd-reviewer'].forEach(k => sessionStorage.removeItem(k)); } }catch(e){} })();
+(function(){ try{ const last = +sessionStorage.getItem('dmd-last') || 0; if((isAdmin || isProc || reviewer) && last && Date.now() - last >= IDLE_MS){ isAdmin = false; isProc = false; reviewer = ''; ['dmd-admin', 'dmd-proc', 'dmd-reviewer', 'dmd-editor'].forEach(k => sessionStorage.removeItem(k)); } }catch(e){} })();
 let cmtList = [], cmtReady = false, cmtRef = null, cmtView = null;
 let cmtSeen = new Set(); try{ cmtSeen = new Set(JSON.parse(localStorage.getItem('dmd-cmt-seen') || '[]')); }catch(e){}
 let filterStatus = 'all';
@@ -3505,6 +3555,7 @@ document.getElementById('exportBtn').onclick = () => {
 };
 document.getElementById('importBtn').onclick = () => {
   if(!isAdmin){ toast('Login admin dulu buat restore data'); return; }
+  if(editorName){ toast('Restore dari file cuma bisa dari admin utama, supaya edit teman lo nggak ketimpa'); return; }
   document.getElementById('importFile').click();
 };
 document.getElementById('importFile').onchange = (e) => {
@@ -3965,10 +4016,13 @@ document.getElementById('catalogSave').onclick = () => {
   btnDone(document.getElementById('catalogSave'), closeCatalogModal);
 };
 
+let modalBase = null;
 function openModal(id){
   if(!id && !isAdmin) return;
   editingId = id || null;
   const it = id ? data.find(d => d.id === id) : null;
+  modalBase = it ? JSON.stringify(it) : null;
+  { const le = document.getElementById('modalLastEdit'); if(it && it.updBy && it.updAt){ le.style.display = ''; le.textContent = 'Terakhir diubah ' + it.updBy + ', ' + new Date(it.updAt).toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); } else le.style.display = 'none'; }
   const modalEl = document.querySelector('.modal');
   modalEl.classList.toggle('readonly', !isAdmin);
   document.getElementById('modalReadonlyHint').style.display = isAdmin ? 'none' : 'block';
@@ -4029,7 +4083,7 @@ document.getElementById('modalDelete').onclick = () => {
     save(data); closeModal(); renderAll(); toast('Project dihapus');
   });
 };
-document.getElementById('modalSave').onclick = () => {
+function modalSaveNow(){
   if(!isAdmin || document.getElementById('modalSave').classList.contains('busy')) return;
   const name = document.getElementById('f_name').value.trim();
   if(!name){ document.getElementById('f_name').focus(); toast('Nama project wajib diisi'); return; }
@@ -4072,6 +4126,19 @@ document.getElementById('modalSave').onclick = () => {
   }
   save(data); renderAll();
   btnDone(document.getElementById('modalSave'), closeModal);
+}
+document.getElementById('modalSave').onclick = () => {
+  if(!isAdmin || document.getElementById('modalSave').classList.contains('busy')) return;
+  if(editingId){
+    const cur = data.find(d => d.id === editingId);
+    if(!cur){ toast('Project ini sudah dihapus orang lain. Form ditutup.', 5000); closeModal(); renderAll(); return; }
+    if(modalBase && JSON.stringify(cur) !== modalBase){
+      const by = cur.updBy && cur.updBy !== (editorName || 'Admin') ? cur.updBy : 'Orang lain';
+      askChoice('Project ini barusan diubah', by + ' mengubah project ini selagi lo edit. Kalau lanjut, isi form lo yang dipakai dan perubahan mereka di project ini ketimpa.', 'Timpa', 'Batal', () => { modalBase = null; modalSaveNow(); }, null);
+      return;
+    }
+  }
+  modalSaveNow();
 };
 
 document.getElementById('clearStatus').onclick = () => { filterStatus = 'all'; renderAll(); };
@@ -4150,8 +4217,8 @@ function applyAdminUI(){
   document.body.classList.toggle('is-admin', isAdmin);
   document.body.classList.toggle('is-proc', isProc);
   document.body.classList.toggle('is-commenter', isAdmin || !!reviewer);
-  document.getElementById('adminToggleLabel').textContent = isAdmin ? 'Logout admin' : isProc ? 'Logout business team' : reviewer ? 'Logout reviewer' : 'Login (PIN)';
-  document.getElementById('adminBadge').textContent = isAdmin ? 'ADMIN' : isProc ? 'BUSINESS TEAM' : 'REVIEWER';
+  document.getElementById('adminToggleLabel').textContent = isAdmin ? (editorName ? 'Logout ' + editorName : 'Logout admin') : isProc ? 'Logout business team' : reviewer ? 'Logout reviewer' : 'Login (PIN)';
+  document.getElementById('adminBadge').textContent = isAdmin ? (editorName ? editorName.toUpperCase() : 'ADMIN') : isProc ? 'BUSINESS TEAM' : 'REVIEWER';
   document.getElementById('adminBadge').style.display = (isAdmin || reviewer || isProc) ? 'inline-flex' : 'none';
   document.getElementById('inboxBtn').style.display = isAdmin ? 'flex' : 'none';
   idleTouch(true);
@@ -4169,8 +4236,8 @@ function idleTouch(force){
   idleLast = n; idleWarned = false; try{ sessionStorage.setItem('dmd-last', String(n)); }catch(e){}
 }
 function doLogout(msg){
-  isAdmin = false; reviewer = ''; isProc = false;
-  ['dmd-admin', 'dmd-reviewer', 'dmd-proc', 'dmd-last'].forEach(k => sessionStorage.removeItem(k));
+  isAdmin = false; reviewer = ''; isProc = false; editorName = '';
+  ['dmd-admin', 'dmd-reviewer', 'dmd-proc', 'dmd-last', 'dmd-editor'].forEach(k => sessionStorage.removeItem(k));
   closeComments();
   if(msg) document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show'));
   applyAdminUI();
@@ -4237,8 +4304,20 @@ async function tryAdminLogin(){
     return;
   }
   const pin = document.getElementById('adminPinInput').value.trim();
+  const mgr = pin ? MANAGERS.find(m => m.pin === pin) : null;
+  if(mgr){
+    isAdmin = true; reviewer = ''; isProc = false; editorName = mgr.name;
+    sessionStorage.removeItem('dmd-reviewer'); sessionStorage.removeItem('dmd-proc');
+    sessionStorage.setItem('dmd-admin', '1'); sessionStorage.setItem('dmd-editor', mgr.name);
+    adminOverlay.classList.remove('show');
+    applyAdminUI(); renderAll();
+    if(typeof currentView !== 'undefined' && currentView === 'bau') renderBauAll();
+    toast('Masuk sebagai ' + mgr.name + '. Bisa edit bareng, perubahan otomatis digabung.', 5000);
+    pushToCloud();
+    return;
+  }
   if(pin === ADMIN_PIN){
-    isAdmin = true; reviewer = ''; isProc = false; sessionStorage.removeItem('dmd-reviewer'); sessionStorage.removeItem('dmd-proc');
+    isAdmin = true; reviewer = ''; isProc = false; editorName = ''; sessionStorage.removeItem('dmd-reviewer'); sessionStorage.removeItem('dmd-proc'); sessionStorage.removeItem('dmd-editor');
     sessionStorage.setItem('dmd-admin', '1');
     adminOverlay.classList.remove('show');
     applyAdminUI();
@@ -5767,7 +5846,7 @@ function csToBoard(pid){
    PIN reviewer dicek di sisi browser, sama seperti PIN admin. */
 const gid = id => document.getElementById(id);
 function canComment(){ return isAdmin || !!reviewer; }
-function cmtAuthor(){ return isAdmin ? 'Admin' : reviewer; }
+function cmtAuthor(){ return isAdmin ? (editorName || 'Admin') : reviewer; }
 function cmtKey(type, id){ return type + '_' + id; }
 function cmtOpenCount(type, id){ const tk = cmtKey(type, id); return cmtList.filter(c => c.tk === tk && !c.resolved).length; }
 function cmtSubscribe(){
