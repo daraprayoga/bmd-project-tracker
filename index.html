@@ -2555,13 +2555,13 @@ const ADMIN_PIN = '7777';
 const PROC_PIN = '4343'; // Business team (procurement): cuma lihat vendor & external cost
 const REVIEW_PIN_DEFAULT = '2311';
 // Manager: login pakai PIN pribadi, hak edit sama kayak admin, nama tercatat di tiap perubahan. Restore dari file cuma admin utama.
-const MANAGERS = [{name:'Dityo', pin:'8080'}, {name:'Afrizal', pin:'2901'}, {name:'Venny', pin:'0504'}];
+const MANAGERS = [{name:'Dityo', pin:'8080'}, {name:'Afrizal', pin:'2901'}, {name:'Project Manager', pin:'0504'}];
 const CMT_PATH = 'dmd-tracker/comments';
 const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.25';
+const APP_VERSION = '1.27';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -3363,6 +3363,7 @@ function cardHtml(item){
 }
 
 let boardKeys = new Set();
+const COL_HINT = {done:'Project masuk ke sini saat progress-nya 100%', new:'Klik Mulai di card untuk memindahkan ke On Track'};
 const COL_EMPTY = {new:'Belum ada project yang menunggu dimulai', track:'Tidak ada project yang sedang jalan', over:'Tidak ada yang telat 🎉', done:'Belum ada yang selesai'};
 function renderBoard(){
   const board = document.getElementById('board');
@@ -3416,7 +3417,7 @@ function renderBoard(){
         ${sub ? `<div class="col-sub">${sub}</div>` : ''}
       </div>`,
       cards: items.map(it => ({id: it.id, html: cardHtml(it)})),
-      empty: `<div class="col-empty">${COL_EMPTY[col.key] || 'Kosong'}</div>`};
+      empty: `<div class="col-empty"><svg class="ce-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/>${col.key === 'done' ? '<path d="M8 12.5l2.7 2.7L16 9.5"/>' : '<path d="M8 12h8"/>'}</svg>${COL_EMPTY[col.key] || 'Kosong'}${COL_HINT[col.key] ? `<span class="ce-sub">${COL_HINT[col.key]}</span>` : ''}</div>`};
   }));
 
   // Balikin posisi scroll tiap kolom, lalu animasikan kartu yang baru muncul di kolomnya saja
@@ -7462,6 +7463,15 @@ bgid('bastList').addEventListener('change', (e) => {
   #viewSwitch.view-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex-wrap:unset;}
   #viewSwitch.view-switch button{flex:none;min-width:0;flex-direction:column;gap:4px;padding:9px 4px;font-size:11.5px;white-space:nowrap;}
   #viewSwitch.view-switch button svg{width:17px;height:17px;}
+</style>
+<style>
+  /* v1.27: kolom board melebar mengisi ruang, kolom kosong lebih informatif */
+  @media(min-width:901px){
+    .board{width:100%;}
+    .col{flex:1 1 292px;width:auto;min-width:292px;max-width:620px;}
+  }
+  .col-empty .ce-ico{display:block;margin:0 auto 8px;width:26px;height:26px;opacity:.55;}
+  .col-empty .ce-sub{display:block;margin-top:4px;font-size:11px;opacity:.75;}
 </style>
 </body>
 </html>
