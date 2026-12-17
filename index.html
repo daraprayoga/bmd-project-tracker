@@ -2603,13 +2603,13 @@ const ADMIN_PIN = '7777';
 const PROC_PIN = '4343'; // Business team (procurement): cuma lihat vendor & external cost
 const REVIEW_PIN_DEFAULT = '2311';
 // Manager: login pakai PIN pribadi, hak edit sama kayak admin, nama tercatat di tiap perubahan. Restore dari file cuma admin utama.
-const MANAGERS = [{name:'Dityo', pin:'8080'}, {name:'Afrizal', pin:'2901'}, {name:'Project Manager', pin:'0504'}];
+const MANAGERS = [{name:'Dityo', pin:'8080'}, {name:'Afrizal', pin:'2901'}, {name:'Project Manager', pin:'0504'}, {name:'Oka', pin:'2471'}];
 const CMT_PATH = 'dmd-tracker/comments';
 const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.34';
+const APP_VERSION = '1.35';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
