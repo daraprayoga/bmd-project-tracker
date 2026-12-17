@@ -2539,7 +2539,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.14';
+const APP_VERSION = '1.15';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -2569,6 +2569,14 @@ function initFirebase(){
       const firstSnap = !cloudSynced;
       if(pendingWrites > 0 && !firstSnap){ updateSyncHint(); return; }
       cloudSynced = true;
+      if(val && !firstSnap){
+        if(valSig(val) === lastValSig){ updateSyncHint(); return; }
+        if(typingBusy()){
+          if(!snapDeferSince) snapDeferSince = Date.now();
+          if(Date.now() - snapDeferSince < 20000){ clearTimeout(snapDefer); snapDefer = setTimeout(() => { if(pendingWrites === 0 && applyCloudSnap) applyCloudSnap(snap); }, 1500); updateSyncHint(); return; }
+        }
+        snapDeferSince = 0;
+      }
       if(val && (Array.isArray(val.items) || val.updatedAt)){
         // RTDB drops empty arrays, so a board with every project deleted arrives
         // without `items`; treat that as an empty board, not as "no data".
@@ -2577,7 +2585,7 @@ function initFirebase(){
         if(typeof val.catalogRate === 'number') catalogRate = val.catalogRate;
         if(val.marginTargets) setMarginTargets(val.marginTargets.min, val.marginTargets.healthy);
         if(val.team){ applyTeam(val.team); saveTeam(); }
-        if(val.cost){ csLastCloud = val.cost; csApplyCloud(val.cost); }
+        if(val.cost){ csLastCloud = val.cost; if(!csApi()) mbCost = costParts(val.cost); csApplyCloud(val.cost); }
         // data board dari cloud bisa basi: sinkron ulang angka project tertaut sebelum render, supaya nggak kedip balik ke angka lama
         const foreignWrite = !firstSnap && val.updatedAt && !csMyWrites.has(val.updatedAt);
         mergeBaseReset();
@@ -2598,6 +2606,7 @@ function initFirebase(){
         renderAll();
         if(typeof currentView !== 'undefined' && currentView === 'bau') renderBauAll();
         mergeBaseReset();
+        lastValSig = valSig(val);
       } else if(isAdmin && firstSnap){
         pushToCloud();
       }
@@ -2617,7 +2626,21 @@ function initFirebase(){
 // ===== Gabung edit antar orang (v1.13) =====
 // Dulu tiap simpan menimpa seluruh board (last write wins). Sekarang simpan = transaksi: project yang gue ubah
 // diambil dari gue, project lain tetap versi server. Dua orang edit project berbeda nggak saling timpa.
-const MB_SECS = ['catalog', 'catalogRate', 'marginTargets', 'team', 'cost', 'bau'];
+const MB_SECS = ['catalog', 'catalogRate', 'marginTargets', 'team', 'bau'];
+let mbCost = {rest: {}, projects: new Map()}, lastValSig = '', snapDefer = 0, snapDeferSince = 0;
+function costParts(c){
+  const o = {rest: {}, projects: new Map()}; if(!c || typeof c !== 'object') return o;
+  Object.keys(c).forEach(k => { if(k !== 'projects' && k !== 'ui') o.rest[k] = csSig(c[k]); });
+  (Array.isArray(c.projects) ? c.projects : []).forEach(p => { if(p && p.id) o.projects.set(p.id, csSig(p)); });
+  return o;
+}
+function valSig(v){ return mbJ({i: v.items, c: v.catalog, r: v.catalogRate, m: v.marginTargets, t: v.team, k: v.cost, b: v.bau}); }
+function typingBusy(){
+  const el = document.activeElement; if(!el) return false;
+  if(!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !el.isContentEditable) return false;
+  if(el.closest('.overlay') || el.id === 'searchInput' || el.id === 'bauSearchInput') return false;
+  return true;
+}
 const mbJ = (o) => JSON.stringify(o === undefined ? null : o);
 const mbStrip = (it) => { const c = Object.assign({}, it); delete c.updBy; delete c.updAt; return mbJ(c); };
 let mbItems = new Map(), mbSecs = {};
@@ -2627,7 +2650,6 @@ function boardSections(){
     catalogRate: Number.isFinite(+catalogRate) ? +catalogRate : 99000,
     marginTargets: {min: MARGIN_MIN, healthy: MARGIN_HEALTHY},
     team: teamState,
-    cost: csPayload() || csLastCloud || undefined,
     bau: (typeof bauData !== 'undefined' ? bauData : [])
   };
 }
@@ -2635,11 +2657,10 @@ function mergeBaseReset(){
   mbItems = new Map(); data.forEach(it => mbItems.set(it.id, mbStrip(it)));
   const sc = boardSections(); mbSecs = {};
   MB_SECS.forEach(k => { mbSecs[k] = mbJ(JSON.parse(mbJ(sc[k]))); });
-  if(csLastCloud) mbSecs.cost = mbJ(csLastCloud);
 }
 function pushToCloud(){
   if(!cloudReady || !boardRef || !cloudSynced) return;
-  let payload, changed = new Set(), deleted = [], secChanged = {};
+  let payload, changed = new Set(), deleted = [], secChanged = {}, cc = {proj: new Set(), del: [], rest: []}, costMine;
   try{
     // Stempel siapa yang ngubah project mana (berdasarkan beda dengan versi server terakhir)
     const who = editorName || (isAdmin ? 'Admin' : ''), now = Date.now();
@@ -2654,6 +2675,14 @@ function pushToCloud(){
       writer: 'v' + APP_VERSION + '-' + CLIENT_TAG
     }, boardSections())));
     MB_SECS.forEach(k => { if(mbJ(payload[k]) !== mbSecs[k]) secChanged[k] = true; });
+    costMine = csPending ? undefined : csPayload();
+    if(costMine){
+      costMine = JSON.parse(JSON.stringify(costMine)); payload.cost = costMine;
+      const cp = costParts(costMine);
+      cp.projects.forEach((sg, id) => { if(mbCost.projects.get(id) !== sg) cc.proj.add(id); });
+      mbCost.projects.forEach((sg, id) => { if(!cp.projects.has(id)) cc.del.push(id); });
+      Object.keys(cp.rest).forEach(k => { if(mbCost.rest[k] !== cp.rest[k]) cc.rest.push(k); });
+    }
   }catch(e){ console.error(e); toast('Gagal menyiapkan data sync: ' + e.message, 7000); return; }
   try{ csMyWrites.add(payload.updatedAt); if(csMyWrites.size > 80) csMyWrites.delete(csMyWrites.values().next().value); }catch(e){}
   pendingWrites++; updateSyncHint();
@@ -2672,6 +2701,18 @@ function pushToCloud(){
     payload.items.forEach(it => { if(changed.has(it.id)){ if(!byId.has(it.id)) order.push(it.id); byId.set(it.id, it); } });
     const out = Object.assign({}, cur, {items: order.filter(id => byId.has(id)).map(id => byId.get(id)), updatedAt: payload.updatedAt, writer: payload.writer});
     MB_SECS.forEach(k => { if(secChanged[k] || !(k in cur)){ if(payload[k] !== undefined) out[k] = payload[k]; } });
+    if(costMine){
+      if(!cur.cost || typeof cur.cost !== 'object') out.cost = costMine;
+      else if(cc.proj.size || cc.del.length || cc.rest.length){
+        const co = Object.assign({}, cur.cost), po = [], pm = new Map();
+        (Array.isArray(cur.cost.projects) ? cur.cost.projects : []).forEach(p => { if(p && p.id){ pm.set(p.id, p); po.push(p.id); } });
+        cc.del.forEach(id => pm.delete(id));
+        costMine.projects.forEach(p => { if(cc.proj.has(p.id)){ if(!pm.has(p.id)) po.push(p.id); pm.set(p.id, p); } });
+        co.projects = po.filter(id => pm.has(id)).map(id => pm.get(id));
+        cc.rest.forEach(k => { co[k] = costMine[k]; });
+        out.cost = co;
+      }
+    }
     return out;
   };
   try{
@@ -2681,6 +2722,12 @@ function pushToCloud(){
         changed.forEach(id => { const it = payload.items.find(x => x.id === id); if(it) mbItems.set(id, mbStrip(it)); });
         deleted.forEach(id => mbItems.delete(id));
         MB_SECS.forEach(k => { if(secChanged[k]) mbSecs[k] = mbJ(payload[k]); });
+        if(costMine){
+          const cp = costParts(costMine);
+          cc.proj.forEach(id => { if(cp.projects.has(id)) mbCost.projects.set(id, cp.projects.get(id)); });
+          cc.del.forEach(id => mbCost.projects.delete(id));
+          cc.rest.forEach(k => { mbCost.rest[k] = cp.rest[k]; });
+        }
       }
       done();
       if(committed && snap && pendingWrites === 0 && applyCloudSnap){ try{ applyCloudSnap(snap); }catch(e){ console.error(e); } }
@@ -5773,16 +5820,17 @@ function csApplyCloud(c){
   if(!a){ csPending = c; return; }
   // Echo snapshot dari push sendiri bisa lebih lama dari ketikan terbaru, jangan timpa input yang lagi diedit.
   const inSig = csSig(c);
-  if(inSig === csSig(csStripUi(a.getState()))) return;
+  if(inSig === csSig(csStripUi(a.getState()))){ mbCost = costParts(c); return; }
   // Snapshot yang sama dengan salah satu state yang pernah kita push = gema push sendiri (bisa basi), abaikan.
   if(csPushed.includes(inSig)) return;
-  if(Date.now() - csDirtyAt < 5000 || csEditing()){
+  if(Date.now() - csDirtyAt < 12000 || csEditing() || (typeof currentView !== 'undefined' && currentView === 'cost' && Date.now() - idleLast < 8000)){
     clearTimeout(csDeferT);
     csDeferT = setTimeout(() => { if(csLastCloud) csApplyCloud(csLastCloud); }, 3000);
     return;
   }
   try{
     a.setState(JSON.parse(JSON.stringify(c)));
+    mbCost = costParts(c);
     csLastSig = csSig(csPayload());
     csResyncLinked();
   }catch(e){ console.error('Gagal apply cost dari cloud', e); }
