@@ -1931,7 +1931,7 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
         <select class="sortsel" id="dashProjSel" aria-label="Filter project"><option value="">Semua project</option></select>
         <div class="top-search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input type="text" id="dashSearchInput" placeholder="Cari brand, project, nomor PKS/SPK..." aria-label="Cari dashboard">
+          <input type="text" id="dashSearchInput" placeholder="Cari brand, project, nomor dokumen..." aria-label="Cari dashboard">
         </div>
         <button class="mobile-filter-btn" id="dashMobileFilterBtn" aria-label="Buka filter">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
@@ -2389,8 +2389,8 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
     <h2>Dokumen administrative</h2>
     <div class="field-hint" id="admSub" style="margin:-4px 0 12px;"></div>
     <div id="admRows"></div>
-    <button class="btn-secondary" id="admAdd" type="button" style="margin-top:8px;">+ Tambah dokumen</button>
-    <div class="field-hint" style="margin-top:10px;">PKS dan SPK selalu ada. Isi nomor dokumennya, status Selesai artinya sudah ditandatangani semua pihak. BAST per termin diambil otomatis dari menu BAST.</div>
+    <div class="adm-add"><span>Tambah:</span><button class="btn-secondary" type="button" data-add="PKS">PKS</button><button class="btn-secondary" type="button" data-add="SPK">SPK</button><button class="btn-secondary" type="button" data-add="PO">PO</button><button class="btn-secondary" type="button" data-add="CL">CL</button><button class="btn-secondary" type="button" data-add="Addendum">Addendum</button><button class="btn-secondary" type="button" data-add="Lainnya">Lainnya</button></div>
+    <div class="field-hint" style="margin-top:10px;">Tambah hanya dokumen yang dipakai project ini, misalnya cuma CL atau PO tanpa PKS. Status Selesai artinya sudah ditandatangani semua pihak. BAST per termin diatur lewat baris BAST di kartu.</div>
     <div class="modal-actions">
       <span></span>
       <div style="display:flex;gap:8px;">
@@ -2609,7 +2609,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.32';
+const APP_VERSION = '1.33';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -5168,7 +5168,6 @@ document.getElementById('teamMobileFilterBtn').onclick = openSidebar;
 
 /* ===== v1.29 Dashboard: Brand > Project > Administrative / Technical ===== */
 const ADM_KINDS = ['PKS','SPK','PO','CL','Addendum','Lainnya'];
-const ADM_DEF = ['PKS','SPK'];
 const ADM_ST = {none:'Belum', proc:'Proses', ok:'Selesai'};
 let dashTab = 'all', dashBrand = '', dashProj = '', dashQ = '';
 function admClean(it){
@@ -5181,18 +5180,10 @@ function admClean(it){
     st: ADM_ST[d.st] ? d.st : 'none'
   }));
 }
-function admDocs(it){
-  const saved = admClean(it), out = [];
-  ADM_DEF.forEach(k => {
-    const hit = saved.filter(d => d.kind === k);
-    if(hit.length) out.push(...hit); else out.push({id:'def_' + k, kind:k, no:'', date:'', st:'none', virtual:true});
-  });
-  saved.filter(d => !ADM_DEF.includes(d.kind)).forEach(d => out.push(d));
-  return out;
-}
+function admDocs(it){ return admClean(it); }
 function dashStats(it){
   const docs = admDocs(it), ok = docs.filter(d => d.st === 'ok').length;
-  const missing = docs.filter(d => ADM_DEF.includes(d.kind) && !d.no.trim()).length;
+  const missing = docs.filter(d => !d.no.trim()).length;
   const gs = dvGroups(it), withT = gs.filter(g => g.target > 0);
   const tpct = withT.length ? Math.round(withT.reduce((a, g) => a + Math.min(1, g.actual / g.target), 0) / withT.length * 100) : null;
   const todos = it.todos || [], td = todos.filter(t => t.done).length;
@@ -5250,7 +5241,7 @@ function dashSyncSel(base){
 }
 const DASH_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
 function dashAdmHtml(it, st){
-  const rows = st.docs.map(d => {
+  const rows = !st.docs.length ? [`<div class="dt-empty">Belum ada dokumen.${isAdmin && !it.virtual ? ' Klik pensil buat tambah PKS, SPK, PO, atau CL.' : ''}</div>`] : st.docs.map(d => {
     const no = d.no.trim() ? `<span class="da-no">${esc(d.no)}</span>` : '<span class="da-no miss">Nomor belum diisi</span>';
     const dt = d.date ? `<span class="da-dt">${esc(fmtDate ? fmtDate(d.date) : d.date)}</span>` : '';
     return `<div class="da-row"><span class="da-k">${esc(d.kind)}</span>${no}${dt}<span class="da-st st-${d.st}">${ADM_ST[d.st]}</span></div>`;
@@ -5278,7 +5269,7 @@ function dashProjHtml(it, stOf){
   const flow = st.todos.map(t => `<button type="button" class="dp-t ${t.done ? 'done' : ''}" ${isAdmin ? `data-tg="${it.id}" data-tid="${t.id}"` : 'disabled'} title="${esc(t.text)}"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${esc(t.text)}</button>`).join('');
   return `<article class="dp">
     <header class="dp-h"><div class="dp-hm"><button type="button" class="dp-name" ${it.virtual ? `data-cso="${esc(it.csId)}"` : `data-open="${it.id}"`}>${esc(it.name)}</button><div class="dp-sub">${esc(it.pic || '-')} · ${fmtRp(f.revenue, true)}</div></div>
-      <div class="dp-pills">${it.csId && stOf && CS_OK[stOf[it.csId]] ? `<span class="dp-pill cs">Cost: ${CS_OK[stOf[it.csId]]}</span>` : ''}<span class="dp-pill ${st.missing ? 'warn' : 'ok'}">${st.missing ? st.missing + ' nomor kosong' : 'PKS/SPK lengkap'}</span></div></header>
+      <div class="dp-pills">${it.csId && stOf && CS_OK[stOf[it.csId]] ? `<span class="dp-pill cs">Cost: ${CS_OK[stOf[it.csId]]}</span>` : ''}<span class="dp-pill ${!st.docs.length ? 'none' : st.missing ? 'warn' : 'ok'}">${!st.docs.length ? 'Belum ada dokumen' : st.missing ? st.missing + ' nomor kosong' : 'Dokumen lengkap'}</span></div></header>
     ${it.virtual ? `<div class="dp-virt">Belum ada card di board. ${isAdmin ? `<button type="button" class="dp-vb" data-csb="${esc(it.csId)}">Buat card board</button>` : ''}<button type="button" class="dp-vb" data-cso="${esc(it.csId)}">Buka cost structure</button></div>` : ''}
     <div class="dp-cols ${showA && showT ? '' : 'one'}">
       ${showA ? `<section class="dp-sec"><h4><span class="dot adm"></span>Administrative<span class="dp-cnt">${st.ok}/${st.docs.length}</span>${isAdmin && !it.virtual ? `<button type="button" class="dv-edit" data-adm="${it.id}" aria-label="Edit dokumen administrative" title="Edit dokumen administrative">${DASH_PEN}</button>` : ''}</h4>${dashAdmHtml(it, st)}</section>` : ''}
@@ -5305,7 +5296,7 @@ function renderDash(){
   const pctOf = (a, b) => b ? Math.round(a / b * 100) : 0;
   let html = `<div class="dk-grid">
     <div class="dk"><div class="dk-l">Project</div><div class="dk-v">${list.length}<small>project</small></div><div class="dk-s">${brands.size} brand</div></div>
-    <div class="dk"><div class="dk-l">Administrative <span class="dk-tag ${missAll ? 'warn' : 'ok'}">${missAll ? missAll + ' nomor kosong' : 'Lengkap'}</span></div><div class="dk-v">${okAll}<small>/ ${docsAll} dokumen selesai</small></div><div class="dk-bar adm"><i style="width:${pctOf(okAll, docsAll)}%"></i></div></div>
+    <div class="dk"><div class="dk-l">Administrative <span class="dk-tag ${missAll ? 'warn' : 'ok'}">${!docsAll ? 'Belum ada' : missAll ? missAll + ' nomor kosong' : 'Lengkap'}</span></div><div class="dk-v">${okAll}<small>/ ${docsAll} dokumen selesai</small></div><div class="dk-bar adm"><i style="width:${pctOf(okAll, docsAll)}%"></i></div></div>
     <div class="dk"><div class="dk-l">Technical</div><div class="dk-v">${tAvg == null ? '-' : tAvg}<small>${tAvg == null ? '' : '% rata-rata delivered'}</small></div><div class="dk-spark">${bars || '<span class="dk-s">Belum ada target</span>'}</div></div>
     <div class="dk"><div class="dk-l">Alur task</div><div class="dk-v">${tdAll}<small>/ ${tkAll} task selesai</small></div><div class="dk-bar"><i style="width:${pctOf(tdAll, tkAll)}%"></i></div></div>
   </div>`;
@@ -5331,7 +5322,7 @@ function admRender(){
     <input type="text" data-f="no" value="${esc(d.no)}" placeholder="Nomor dokumen" maxlength="80" aria-label="Nomor">
     <input type="date" data-f="date" value="${esc(d.date)}" aria-label="Tanggal">
     <select data-f="st" aria-label="Status">${Object.keys(ADM_ST).map(k => `<option value="${k}" ${k === d.st ? 'selected' : ''}>${ADM_ST[k]}</option>`).join('')}</select>
-    <button type="button" class="adm-x" data-del="${i}" aria-label="Hapus" ${ADM_DEF.includes(d.kind) && admRows.filter(x => x.kind === d.kind).length < 2 ? 'disabled title="PKS dan SPK selalu ada"' : ''}>&times;</button></div>`).join('');
+    <button type="button" class="adm-x" data-del="${i}" aria-label="Hapus dokumen" title="Hapus dokumen">&times;</button></div>`).join('') || '<div class="field-hint" style="padding:8px 2px;">Belum ada dokumen. Pilih jenis dokumen di bawah.</div>';
 }
 function openAdmModal(id){
   const it = data.find(d => d.id === id); if(!it || !isAdmin) return;
@@ -5349,12 +5340,12 @@ document.getElementById('admRows').addEventListener('click', (e) => {
   const x = e.target.closest('[data-del]'); if(!x || x.disabled) return;
   admRows.splice(+x.dataset.del, 1); admRender();
 });
-document.getElementById('admAdd').onclick = () => { admRows.push({id: uid(), kind: 'PO', no: '', date: '', st: 'none'}); admRender(); };
+document.querySelector('.adm-add').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if(!b) return; admRows.push({id: uid(), kind: b.dataset.add, no: '', date: '', st: 'none'}); admRender(); const ins = document.querySelectorAll('#admRows .adm-r input[data-f=no]'); if(ins.length) ins[ins.length - 1].focus(); });
 document.getElementById('admCancel').onclick = closeAdmModal;
 admOverlay.addEventListener('mousedown', (e) => { if(e.target === admOverlay) closeAdmModal(); });
 document.getElementById('admSave').onclick = () => {
   const it = data.find(d => d.id === admItemId); if(!it) return closeAdmModal();
-  it.adminDocs = admRows.filter(d => d.no.trim() || d.date || d.st !== 'none' || !ADM_KINDS.includes(d.kind) || ADM_DEF.includes(d.kind)).map(d => ({id: d.id.startsWith('def_') ? uid() : d.id, kind: d.kind, no: d.no.trim(), date: d.date, st: d.st}));
+  it.adminDocs = admRows.map(d => ({id: String(d.id).startsWith('def_') ? uid() : d.id, kind: d.kind, no: d.no.trim(), date: d.date, st: d.st}));
   save(data); renderAll(); closeAdmModal(); toast('Dokumen administrative diperbarui');
 };
 document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && admOverlay.classList.contains('show')){ e.stopPropagation(); closeAdmModal(); } }, true);
@@ -7892,6 +7883,12 @@ document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && bvOpenId 
   .da-go{float:right;font:700 11px 'Inter',sans-serif;color:var(--accent-text);opacity:0;transition:opacity .18s;} .da-bast:hover .da-go,.da-bast:focus-visible .da-go{opacity:1;}
   #bvHost .bv-scroll{padding:0;overflow:visible;}
   #bvHost .bv-head > div:first-child{display:none;} #bvHost .bv-head{justify-content:flex-end;}
+  .dp-pill.none{background:var(--border-soft);color:var(--ink-faint);}
+  #admModal{width:min(700px,94vw);max-width:700px !important;}
+  .adm-add{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px;color:var(--ink-soft);font-weight:600;}
+  .adm-add .btn-secondary{padding:5px 12px;font-size:12px;}
+  .adm-r{grid-template-columns:104px minmax(120px,1fr) 150px 112px 34px;}
+  @media(max-width:700px){.adm-r{grid-template-columns:1fr 1fr;}}
 </style>
 </body>
 </html>
