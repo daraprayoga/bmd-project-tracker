@@ -1784,6 +1784,11 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
         <button type="button" class="theme-btn" id="lookBtn" aria-label="Tampilan: wallpaper dan efek kaca" aria-haspopup="true" aria-expanded="false" title="Tampilan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:static;opacity:1;transform:none"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></button>
       </div>
 
+      <button type="button" class="side-action" id="archBtn" style="margin-top:6px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8M10 12h4"/></svg>
+        Arsip card <span class="arch-count" id="archCount"></span>
+      </button>
+
       <details class="side-fold"><summary class="side-label" style="padding-top:10px;">Target net margin</summary>
       <div class="data-box mt-box">
         <label class="mt-row"><span>Minimum</span><input type="number" id="mtMin" min="0" max="100" step="1"><b>%</b></label>
@@ -2383,6 +2388,15 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
   </div>
 </div>
 
+<div class="overlay" id="archOverlay" style="z-index:40;">
+  <div class="modal" style="max-width:640px;">
+    <h2>Arsip card</h2>
+    <p class="arch-sub">Card yang diarsipkan keluar dari board, statistik, dan dashboard. Data tetap aman dan bisa dipulihkan kapan saja.</p>
+    <input type="text" id="archSearch" class="arch-search" placeholder="Cari di arsip" autocomplete="off">
+    <div id="archHost" class="arch-host"></div>
+    <div class="modal-actions"><span></span><button class="btn-primary" id="archClose" type="button">Selesai</button></div>
+  </div>
+</div>
 <div class="overlay" id="bvOverlay" style="z-index:50;">
   <div class="modal" style="max-width:720px;">
     <h2 id="bvTitle">BAST per termin</h2>
@@ -2615,7 +2629,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.42';
+const APP_VERSION = '1.43';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -2674,10 +2688,12 @@ function initFirebase(){
         // val.bau may be undefined on data pushed by an older client — default to [] so a new
         // client doesn't choke on a field that doesn't exist yet.
         bauData = Array.isArray(val.bau) ? val.bau.map(migrateBauLine) : (bauData || []);
+        archData = Array.isArray(val.archive) ? val.archive.map(migrateItem) : [];
         try{
           localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
           saveCatalog();
           localStorage.setItem(BAU_STORAGE_KEY, JSON.stringify(bauData));
+          localStorage.setItem(ARCH_KEY, JSON.stringify(archData));
         }catch(e){}
         renderAll();
         if(typeof currentView !== 'undefined' && currentView === 'bau') renderBauAll();
@@ -2702,7 +2718,7 @@ function initFirebase(){
 // ===== Gabung edit antar orang (v1.13) =====
 // Dulu tiap simpan menimpa seluruh board (last write wins). Sekarang simpan = transaksi: project yang gue ubah
 // diambil dari gue, project lain tetap versi server. Dua orang edit project berbeda nggak saling timpa.
-const MB_SECS = ['catalog', 'catalogRate', 'marginTargets', 'team', 'bau'];
+const MB_SECS = ['catalog', 'catalogRate', 'marginTargets', 'team', 'bau', 'archive'];
 let mbCost = {rest: {}, projects: new Map()}, lastValSig = '', snapDefer = 0, snapDeferSince = 0;
 function costParts(c){
   const o = {rest: {}, projects: new Map()}; if(!c || typeof c !== 'object') return o;
@@ -2710,7 +2726,7 @@ function costParts(c){
   (Array.isArray(c.projects) ? c.projects : []).forEach(p => { if(p && p.id) o.projects.set(p.id, csSig(p)); });
   return o;
 }
-function valSig(v){ return mbJ({i: v.items, c: v.catalog, r: v.catalogRate, m: v.marginTargets, t: v.team, k: v.cost, b: v.bau}); }
+function valSig(v){ return mbJ({i: v.items, c: v.catalog, r: v.catalogRate, m: v.marginTargets, t: v.team, k: v.cost, b: v.bau, a: v.archive}); }
 function typingBusy(){
   const el = document.activeElement; if(!el) return false;
   if(!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !el.isContentEditable) return false;
@@ -2726,7 +2742,8 @@ function boardSections(){
     catalogRate: Number.isFinite(+catalogRate) ? +catalogRate : 99000,
     marginTargets: {min: MARGIN_MIN, healthy: MARGIN_HEALTHY},
     team: teamState,
-    bau: (typeof bauData !== 'undefined' ? bauData : [])
+    bau: (typeof bauData !== 'undefined' ? bauData : []),
+    archive: (typeof archData !== 'undefined' ? archData : [])
   };
 }
 function mergeBaseReset(){
@@ -2998,6 +3015,32 @@ function load(){
   return seeded;
 }
 let data = load();
+/* v1.43 arsip card: project yang diarsipkan keluar dari board, statistik, dan dashboard, tapi tetap tersimpan (lokal + cloud section 'archive') dan bisa dipulihkan */
+const ARCH_KEY = 'dmd-project-tracker-archive';
+function loadArch(){
+  try{ const p = JSON.parse(localStorage.getItem(ARCH_KEY) || '[]'); if(Array.isArray(p)) return p.map(migrateItem); }catch(e){}
+  return [];
+}
+let archData = loadArch();
+function saveArchLocal(){ try{ localStorage.setItem(ARCH_KEY, JSON.stringify(archData)); }catch(e){ toast('Gagal menyimpan arsip ke storage browser'); } }
+function archiveItem(id){
+  if(!isAdmin) return false;
+  const idx = data.findIndex(d => d.id === id); if(idx < 0) return false;
+  const it = data[idx]; it.archivedAt = Date.now();
+  data = data.filter(d => d.id !== id);
+  archData = archData.filter(d => d.id !== id).concat([it]);
+  saveArchLocal(); save(data); renderAll(); renderArchive();
+  return idx;
+}
+function restoreItem(id, at){
+  if(!isAdmin) return false;
+  const it = archData.find(d => d.id === id); if(!it) return false;
+  delete it.archivedAt;
+  archData = archData.filter(d => d.id !== id);
+  if(!data.some(d => d.id === id)) data.splice(at != null ? Math.min(at, data.length) : data.length, 0, it);
+  saveArchLocal(); save(data); renderAll(); renderArchive();
+  return true;
+}
 function save(d){
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
   catch(e){ toast('Gagal menyimpan ke storage browser'); }
@@ -3387,6 +3430,7 @@ function cardHtml(item){
   return `
   <div class="card ${elevation}" data-id="${item.id}" tabindex="0" role="group" aria-label="${esc(item.name)}, tekan Enter untuk buka detail">
     <button type="button" class="card-cmt ${cmtOpenCount('board', item.id) ? 'has' : ''}" data-cmt="${item.id}" title="Komentar" aria-label="Komentar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg><span>${cmtOpenCount('board', item.id) || ''}</span></button>
+    <svg class="card-arc" data-arc="${item.id}" tabindex="0" role="button" aria-label="Arsipkan project" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><title>Arsipkan</title><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8M10 12h4"/></svg>
     <svg class="card-del" data-del="${item.id}" tabindex="0" role="button" aria-label="Hapus project" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><title>Hapus</title><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0l-1 14a2 2 0 01-2 2H7a2 2 0 01-2-2L4 6"/></svg>
     <div class="card-top">
       <div class="avatar" style="background:${avatarColor(item.pic || item.name)}" title="${esc(item.pic)}">${initials(item.pic || item.name)}</div>
@@ -3549,6 +3593,13 @@ function patchBoard(board, cols){
     if((el = t.closest('[data-dv]'))){ openDvModal(el.dataset.dv); return; }
     if((el = t.closest('[data-dvgo]'))){ goTargetFor(el.dataset.dvgo); return; }
     if((el = t.closest('[data-cmt]'))){ const item = data.find(d => d.id === el.dataset.cmt); if(item) openComments('board', item.id, item.name); return; }
+    if((el = t.closest('[data-arc]'))){
+      if(!isAdmin) return;
+      const id = el.dataset.arc, name = (data.find(d => d.id === id) || {}).name, at = archiveItem(id);
+      if(at === false) return;
+      toast('Project diarsipkan' + (name ? ': ' + name : ''), 8000, {label:'Urungkan', fn: () => { restoreItem(id, at); toast('Project dikembalikan'); }});
+      return;
+    }
     if((el = t.closest('[data-del]'))){
       if(!isAdmin) return;
       const id = el.dataset.del, idx = data.findIndex(d => d.id === id), removed = data[idx];
@@ -8103,6 +8154,71 @@ html .overlay{transition:opacity .26s cubic-bezier(.22,1,.36,1),visibility 0s li
     addEventListener('resize',function(){setTrack();});
     setTrack();watch();
   }catch(_){}
+})();
+</script>
+
+<style id="archive143">
+.card-arc{position:absolute;top:11px;right:34px;width:15px;height:15px;color:var(--ink-faint);opacity:0;cursor:pointer;transition:opacity .12s,color .15s,transform .35s var(--sp-settle,ease);}
+.card:hover .card-arc,.card:focus-within .card-arc{opacity:1;}
+.card-arc:hover{color:var(--accent-text);transform:translateY(-1px) scale(1.15);}
+@media (hover:none){.card-arc{opacity:1;}}
+body.is-admin .card .card-cmt{right:56px;}
+body.is-admin .card-name{padding-right:22px;}
+body:not(.is-admin) .card-arc{display:none !important;}
+.arch-count{margin-left:auto;font-size:11px;font-weight:700;color:var(--ink-soft);background:var(--col-bg);border:1px solid var(--border);border-radius:999px;padding:0 7px;min-width:20px;text-align:center;}
+.arch-sub{margin:4px 0 12px;font-size:12.5px;color:var(--ink-soft);}
+.arch-search{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--col-bg);color:var(--ink);font:inherit;font-size:13px;margin-bottom:10px;}
+.arch-host{max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 4px;}
+.arch-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);transition:background-color .16s,transform .4s var(--sp-settle,ease);}
+.arch-row:hover{background:var(--col-bg);}
+.arch-row .ar-main{flex:1;min-width:0;}
+.arch-row .ar-name{font-weight:650;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.arch-row .ar-meta{font-size:11.5px;color:var(--ink-faint);margin-top:2px;}
+.arch-row button{font:inherit;font-size:12px;font-weight:600;border-radius:9px;padding:6px 11px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--ink);transition:background-color .15s,transform .3s var(--sp-settle,ease);}
+.arch-row button:hover{background:var(--col-bg);}
+.arch-row button:active{transform:scale(.96);}
+.arch-row button.ar-del{color:var(--danger);}
+body:not(.is-admin) .arch-row button{display:none;}
+.arch-empty{text-align:center;color:var(--ink-faint);font-size:13px;padding:28px 10px;border:1px dashed var(--border);border-radius:12px;}
+</style>
+<script id="archive143js">
+(function(){
+  var ov = document.getElementById('archOverlay'), host = document.getElementById('archHost'), q = document.getElementById('archSearch');
+  function fmtD(ts){ try{ return new Date(ts).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return ''; } }
+  window.renderArchive = function(){
+    var n = archData.length, c = document.getElementById('archCount');
+    if(c) c.textContent = n ? String(n) : '';
+    if(!host) return;
+    var term = (q && q.value || '').trim().toLowerCase();
+    var list = archData.slice().sort(function(a,b){ return (b.archivedAt||0) - (a.archivedAt||0); })
+      .filter(function(d){ return !term || (d.name+' '+d.pic+' '+d.bu+' '+d.service).toLowerCase().indexOf(term) >= 0; });
+    if(!list.length){ host.innerHTML = '<div class="arch-empty">' + (n ? 'Tidak ada yang cocok dengan pencarian.' : 'Belum ada card di arsip. Arsipkan lewat ikon kotak di pojok card.') + '</div>'; return; }
+    host.innerHTML = list.map(function(d){
+      return '<div class="arch-row" data-id="' + esc(d.id) + '"><div class="ar-main"><div class="ar-name">' + esc(d.name) + '</div><div class="ar-meta">' +
+        esc(d.bu || '') + (d.pic ? ' · ' + esc(d.pic) : '') + ' · ' + Math.round(d.progress||0) + '%' + (d.archivedAt ? ' · diarsipkan ' + fmtD(d.archivedAt) : '') +
+        '</div></div><button type="button" data-restore="' + esc(d.id) + '">Pulihkan</button><button type="button" class="ar-del" data-purge="' + esc(d.id) + '">Hapus permanen</button></div>';
+    }).join('');
+  };
+  function open(){ renderArchive(); ov.classList.add('show'); }
+  function close(){ ov.classList.remove('show'); }
+  document.getElementById('archBtn').addEventListener('click', open);
+  document.getElementById('archClose').addEventListener('click', close);
+  ov.addEventListener('mousedown', function(e){ if(e.target === ov) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && ov.classList.contains('show')) close(); });
+  if(q) q.addEventListener('input', renderArchive);
+  host.addEventListener('click', function(e){
+    var r = e.target.closest('[data-restore]'), p = e.target.closest('[data-purge]');
+    if(r){ var id = r.dataset.restore, nm = (archData.find(function(d){return d.id===id;})||{}).name; if(restoreItem(id)) toast('Dipulihkan ke board' + (nm ? ': ' + nm : '')); }
+    else if(p){
+      var id2 = p.dataset.purge;
+      askConfirm('Hapus permanen?', 'Card ini akan dihapus dari arsip dan tidak bisa dipulihkan lagi.', function(){
+        archData = archData.filter(function(d){ return d.id !== id2; });
+        saveArchLocal(); save(data); renderArchive(); toast('Dihapus dari arsip');
+      });
+    }
+  });
+  var _ra = renderAll; renderAll = function(){ var r = _ra.apply(this, arguments); try{ renderArchive(); }catch(e){} return r; };
+  renderArchive();
 })();
 </script>
 </body>
