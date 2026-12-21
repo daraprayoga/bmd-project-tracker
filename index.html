@@ -2629,7 +2629,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.43';
+const APP_VERSION = '1.44';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -2948,8 +2948,14 @@ let confirmAction = null;
 
 // Migrates an item saved before multi-metric support (single metricName/metricUnit/metricValue)
 // into the current shape (metrics: [{name, unit, value}]). Safe to run on already-migrated items.
-const DEFAULT_TODOS = ['Approved cost structure', 'CL from client', 'SPK to vendor', 'All deliverables approved', 'BAST', 'Request invoicing'];
-const DEFAULT_TODO_OLD = {'cost structure':0, 'approved cost structure':0, 'pks/po/spk/cl':1, 'pks/po/spk/cl from client':1, 'cl from client':1, 'spk to vendor':2, 'all deliverables approved':3, 'bast':4, 'request invoicing':5};
+const DEFAULT_TODOS = ['Cost structure lengkap di BMD', 'Form daftar vendor to AGIT', 'Quotation vendor to AGIT', 'Quotation AGIT to client signed', 'SPK/PO/CL/PKS client to AGIT signed', 'SPK AGIT to vendor signed', 'BAST AGIT to client signed', 'Req invoicing AGIT to client', 'Invoicing vendor to AGIT'];
+// nama lama (dan baru, supaya idempoten) -> indeks default. 'all deliverables approved' sengaja tidak punya padanan dan dibuang saat migrasi v1.44.
+const DEFAULT_TODO_OLD = {'cost structure':0, 'approved cost structure':0, 'cost structure lengkap di bmd':0,
+  'form daftar vendor to agit':1, 'quotation vendor to agit':2, 'quotation agit to client signed':3,
+  'pks/po/spk/cl':4, 'pks/po/spk/cl from client':4, 'cl from client':4, 'spk/po/cl/pks client to agit signed':4,
+  'spk to vendor':5, 'spk agit to vendor signed':5,
+  'bast':6, 'bast agit to client signed':6,
+  'request invoicing':7, 'req invoicing agit to client':7, 'invoicing vendor to agit':8};
 function ensureDefaultTodos(todos, opt){
   todos = Array.isArray(todos) ? todos.map(t => Object.assign({}, t)) : [];
   DEFAULT_TODOS.forEach((label, i) => {
@@ -2957,6 +2963,18 @@ function ensureDefaultTodos(todos, opt){
     if(hit) hit.text = label; else if(!(opt && opt.skipAdd)) todos.push({id: uid(), text: label, done: false});
   });
   return todos;
+}
+// v1.44: susun ulang ke 9 task default (urutan tetap, centang lama ikut), task custom ditaruh di bawahnya. Id baru deterministik supaya tiap klien menghasilkan hasil yang sama.
+function rebuildTodosV4(todos){
+  const norm = t => String((t && t.text) || '').trim().toLowerCase();
+  const src = (Array.isArray(todos) ? todos : []).map(t => Object.assign({}, t)), used = new Set(), out = [];
+  DEFAULT_TODOS.forEach((label, i) => {
+    const hit = src.find(t => !used.has(t) && DEFAULT_TODO_OLD[norm(t)] === i);
+    if(hit){ used.add(hit); hit.text = label; out.push(hit); }
+    else out.push({id: 'd4' + i, text: label, done: false});
+  });
+  src.forEach(t => { if(!used.has(t) && norm(t) !== 'all deliverables approved' && String((t && t.text) || '').trim()) out.push(t); });
+  return out;
 }
 function migrateItem(it){
   if(!Array.isArray(it.metrics)){
@@ -2983,8 +3001,7 @@ function migrateItem(it){
   }
   if(!Array.isArray(it.todos)) it.todos = [];
   // To-do default di setiap project (sekali per project): label lama diganti nama, yang belum ada ditambah (project yang sudah 100% cuma di-rename).
-  if(it.todosV3 !== true){ it.todos = ensureDefaultTodos(it.todos, {skipAdd: (+it.progress || 0) >= 100}); it.todosV3 = true; }
-  it.todos.forEach(t => { if(t && /^approved cost structure$/i.test(String(t.text || '').trim()) && t.text !== 'Approved cost structure') t.text = 'Approved cost structure'; });
+  if(it.todosV4 !== true){ it.todos = rebuildTodosV4(it.todos); it.todosV4 = true; it.todosV3 = true; }
   if(typeof it.started !== 'boolean') it.started = hasActivity(it);
   it.assignments = cleanAssignments(it.assignments);
   if(it.progressMode !== 'qty') it.progressMode = 'manual';
@@ -3788,7 +3805,7 @@ document.getElementById('importFile').onchange = (e) => {
             : (it.metricName ? [{name:String(it.metricName), unit:String(it.metricUnit||''), value: it.metricValue != null ? Number(it.metricValue) : null}] : []),
           adminDocs: admClean(it),
           ...bastClean(it),
-          todosSeeded: true, todosV3: true,
+          todosSeeded: true, todosV3: true, todosV4: it.todosV4 === true,
           todos: (Array.isArray(it.todos)
             ? it.todos.map(x => ({
                 id: (x && x.id) || uid(),
@@ -3801,7 +3818,7 @@ document.getElementById('importFile').onchange = (e) => {
       askConfirm('Restore data?',
         `${data.length} project yang ada sekarang akan diganti dengan ${clean.length} project dari file. Download backup dulu kalau belum.`,
         () => {
-          data = clean; save(data);
+          data = clean.map(migrateItem); save(data);
           filterStatus = 'all'; filterBU = null; filterMargin = null; searchTerm = '';
           document.getElementById('searchInput').value = '';
           renderAll(); toast(`${clean.length} project di-restore`);
@@ -4292,7 +4309,7 @@ function modalSaveNow(){
     manhour: Math.max(0, +document.getElementById('f_manhour').value || 0),
     mhLines: mhLines.map(l => ({label: l.label, cost: l.cost})),
     metrics: collectMetrics(),
-    todosSeeded: true, todosV3: true,
+    todosSeeded: true, todosV3: true, todosV4: true,
     todos: collectTodos(),
     ...bastPayload()
   };
@@ -6313,7 +6330,7 @@ function csToBoard(pid){
       if(it) Object.assign(it, f, {csId: pid});
       else data.push({id: uid(), name: [sm.client, sm.name].filter(Boolean).join(' | ') || 'Project baru', bu: sm.client || 'Lainnya', service: sm.func || 'Lainnya', pic: '-',
         type: 'onetime', target: csEndDate(sm), progressMode: 'qty', progressTargets: [], progress: 0, started: false, isPaidMarketing: false, serviceFeePct: null, pphPct: null,
-        metrics: [], todosSeeded: true, todosV3: true, todos: ensureDefaultTodos([]), csId: pid, ...f});
+        metrics: [], todosSeeded: true, todosV3: true, todosV4: true, todos: ensureDefaultTodos([]), csId: pid, ...f});
       save(data); renderAll();
       const ap = csApi(); if(ap) ap.refreshLink();
       toast(it ? 'Board disinkron dari cost structure' : 'Project dibuat di board, jam tim masuk ke tab Tim', 4200);
