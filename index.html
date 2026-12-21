@@ -2615,7 +2615,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.41';
+const APP_VERSION = '1.42';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -8027,5 +8027,83 @@ html .modal,html .pal{border:1px solid var(--border) !important;box-shadow:0 24p
 html .col::before,html .col::after,html .card::before,html .statbar::before,html .app::before{display:none !important;}
 html #lookBtn{display:none !important;}
 </style>
+<style id="polish142">
+/* v1.42 polish interaksi: ikut referensi (kartu lembut, progress gradien, feedback halus). Data dan logika tidak berubah */
+:root{--sh-1:0 1px 2px rgba(20,22,26,.04),0 1px 1px rgba(20,22,26,.03);--sh-2:0 1px 2px rgba(20,22,26,.05),0 4px 10px -4px rgba(20,22,26,.10),0 14px 28px -14px rgba(20,22,26,.16);--prog-grad:linear-gradient(90deg,#E5484D 0%,#F5A524 55%,#2FA36B 100%);}
+:root[data-theme="dark"]{--sh-1:0 1px 0 rgba(255,255,255,.03) inset;--sh-2:0 1px 0 rgba(255,255,255,.05) inset,0 12px 28px -12px rgba(0,0,0,.65);}
+/* kartu: lift pegas + bayangan berlapis */
+html .card{transition:transform .5s var(--sp-settle,cubic-bezier(.22,1,.36,1)),box-shadow .3s ease,border-color .2s ease,background-color .2s;}
+html .card:hover{transform:translateY(-2px);box-shadow:var(--sh-2) !important;border-color:color-mix(in srgb,var(--border) 60%,var(--ink-faint));}
+html .card:active:not(.dragging){transform:translateY(0) scale(.988);}
+html .card:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+/* progress: gradien merah, oranye, hijau, ujung membulat, transisi mulus */
+html .card-prog-track{height:5px;background:color-mix(in srgb,var(--ink) 8%,transparent);}
+html .card-prog-fill.on{background:var(--prog-grad) !important;background-size:var(--track-w,220px) 100%;background-repeat:no-repeat;transition:width .7s cubic-bezier(.22,1,.36,1);}
+html .card-prog-fill.late{background:var(--danger) !important;}
+html .card-prog-val{transition:color .2s;}
+html .card:hover .card-prog-val{color:var(--ink);}
+/* tag dan pill: hover halus */
+html .card-tag,html .db-pill,html .badge-pill{transition:background-color .18s,box-shadow .18s,transform .35s var(--sp-settle,ease);}
+html .card-tag:hover{transform:translateY(-1px);}
+/* tombol primer: naik tipis saat hover, ripple saat klik */
+html .btn-new,html .btn-primary,html .mini-btn.primary,html .tl-b.pri{position:relative;overflow:hidden;}
+html .btn-new:hover,html .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 14px -6px rgba(20,22,26,.35) !important;}
+.rip142{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.35);transform:scale(0);animation:rip142 .6s ease-out forwards;}
+@keyframes rip142{to{transform:scale(1);opacity:0;}}
+/* baris dan item filter: hover bergeser tipis */
+html .filter-item{transition:background-color .16s,color .16s,transform .4s var(--sp-settle,ease);}
+html .filter-item:hover:not(.active){transform:translateX(2px);}
+html .dd-menu .dd-item:hover{transform:translateX(2px);}
+/* angka berubah: pop kecil */
+@keyframes pop142{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+.pop142{animation:pop142 .42s cubic-bezier(.34,1.56,.64,1);}
+/* fokus ring konsisten untuk keyboard */
+html :is(button,[role=button],a,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:inherit;}
+/* scrollbar tipis */
+html *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink-faint) 55%,transparent) transparent;}
+/* modal: backdrop lebih lembut */
+html .overlay{transition:opacity .26s cubic-bezier(.22,1,.36,1),visibility 0s linear .3s;}
+@media (prefers-reduced-motion:reduce){
+  html .card:hover,html .card-tag:hover,html .btn-new:hover,html .btn-primary:hover,html .filter-item:hover,html .dd-menu .dd-item:hover{transform:none !important;}
+  .rip142,.pop142{animation:none !important;}
+  html .card-prog-fill.on{transition:none;}
+}
+</style>
+<script id="polish142js">
+(function(){
+  try{
+    /* ripple di tombol primer */
+    document.addEventListener('pointerdown',function(e){
+      var b=e.target.closest&&e.target.closest('.btn-new,.btn-primary,.mini-btn.primary,.tl-b.pri');
+      if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+      var r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,i=document.createElement('span');
+      i.className='rip142';i.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(e.clientX-r.left-s/2)+'px;top:'+(e.clientY-r.top-s/2)+'px';
+      b.appendChild(i);setTimeout(function(){i.remove();},650);
+    },true);
+    /* lebar track untuk gradien progress supaya warna mengikuti posisi, bukan lebar fill */
+    function setTrack(root){
+      (root||document).querySelectorAll('.card-prog-track').forEach(function(t){
+        var w=t.clientWidth;if(w)t.style.setProperty('--track-w',w+'px');
+      });
+    }
+    /* pop saat angka hitungan kolom berubah */
+    var last=new WeakMap();
+    function watch(){
+      document.querySelectorAll('.col-count,.tm-count').forEach(function(el){
+        var v=el.textContent;
+        if(last.has(el)&&last.get(el)!==v){el.classList.remove('pop142');void el.offsetWidth;el.classList.add('pop142');}
+        last.set(el,v);
+      });
+    }
+    var raf=0;
+    new MutationObserver(function(){
+      if(raf)return;
+      raf=requestAnimationFrame(function(){raf=0;setTrack();watch();});
+    }).observe(document.body,{childList:true,subtree:true,characterData:true});
+    addEventListener('resize',function(){setTrack();});
+    setTrack();watch();
+  }catch(_){}
+})();
+</script>
 </body>
 </html>
