@@ -2629,7 +2629,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.45';
+const APP_VERSION = '1.46';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -2969,6 +2969,17 @@ const DEFAULT_TODO_OLD = {'cost structure':0, 'approved cost structure':0, 'cost
   'spk to vendor':5, 'spk agit to vendor signed':5,
   'bast':6, 'bast agit to client signed':6,
   'request invoicing':7, 'req invoicing agit to client':7, 'invoicing vendor to agit':8};
+// v1.46 kontak follow up per task. 'PIC project' diterjemahkan ke nama PIC card. Yang disimpan di task cuma kontak yang diubah dari default.
+const PIC_CONTACT = 'PIC project';
+const HENNY = 'Mba Henny';
+const TODO_CONTACTS = DEFAULT_TODOS.reduce((m, label, i) => { m[label.toLowerCase()] = (i === 5 || i === 7) ? HENNY : PIC_CONTACT; return m; }, {});
+function defaultContact(text){ return TODO_CONTACTS[String(text || '').trim().toLowerCase()] || ''; }
+function todoContact(t){ return t && typeof t.contact === 'string' ? t.contact : defaultContact(t && t.text); }
+function contactName(t, item){
+  const c = todoContact(t).trim();
+  if(c.toLowerCase() !== PIC_CONTACT.toLowerCase()) return c;
+  return noPic(item) ? 'PIC project (belum ada)' : item.pic;
+}
 function ensureDefaultTodos(todos, opt){
   todos = Array.isArray(todos) ? todos.map(t => Object.assign({}, t)) : [];
   DEFAULT_TODOS.forEach((label, i) => {
@@ -3483,8 +3494,8 @@ function cardHtml(item){
   const allTodoDone = todos.length > 0 && todoDone === todos.length;
   const nextTodo = st === 'done' ? null : todos.find(x => !x.done);
   const nextHtml = nextTodo ? (isAdmin
-    ? `<button type="button" class="card-next" data-nt="${item.id}" data-tid="${esc(nextTodo.id)}" title="Tandai selesai"><i class="nt-box"></i><span>${esc(nextTodo.text)}</span></button>`
-    : `<div class="card-next ro"><i class="nt-box"></i><span>${esc(nextTodo.text)}</span></div>`) : '';
+    ? `<button type="button" class="card-next" data-nt="${item.id}" data-tid="${esc(nextTodo.id)}" title="Tandai selesai"><i class="nt-box"></i><span>${esc(nextTodo.text)}${contactName(nextTodo, item) ? `<small>Follow up: ${esc(contactName(nextTodo, item))}</small>` : ''}</span></button>`
+    : `<div class="card-next ro"><i class="nt-box"></i><span>${esc(nextTodo.text)}${contactName(nextTodo, item) ? `<small>Follow up: ${esc(contactName(nextTodo, item))}</small>` : ''}</span></div>`) : '';
   const todoSummary = todos.length ? `<div class="card-todo ${allTodoDone ? 'all-done' : ''}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
     ${todoDone}/${todos.length} task${allTodoDone ? ' selesai' : ''}
@@ -3876,7 +3887,8 @@ document.getElementById('importFile').onchange = (e) => {
             ? it.todos.map(x => ({
                 id: (x && x.id) || uid(),
                 text: String((x && x.text) || ''),
-                done: !!(x && x.done)
+                done: !!(x && x.done),
+                ...(x && typeof x.contact === 'string' ? {contact: x.contact} : {})
               })).filter(x => x.text)
             : [])
         };
@@ -4087,10 +4099,12 @@ document.getElementById('addMetricRow').onclick = () => {
 /* TO-DO LIST (dynamic rows) */
 function todoRowHtml(t){
   t = t || {id: uid(), text:'', done:false};
+  const c = todoContact(t);
   return `<div class="todo-row ${t.done ? 'done' : ''}" data-tid="${t.id}">
     <input type="checkbox" class="tr-done" ${t.done ? 'checked' : ''}>
     <input type="text" class="tr-text" placeholder="mis. Kontrak udah belum?" value="${esc(t.text || '')}">
     <button type="button" class="metric-remove" aria-label="Remove to-do">&times;</button>
+    <label class="tr-fu"><span>Follow up</span><input type="text" class="tr-contact" list="contactList" placeholder="Nama kontak" value="${esc(c)}" data-orig="${esc(c)}"><em class="tr-who"></em></label>
   </div>`;
 }
 function renderTodoRows(todos){
@@ -4100,11 +4114,12 @@ function renderTodoRows(todos){
 }
 function collectTodos(){
   const rows = [...document.querySelectorAll('#todoRows .todo-row')];
-  return rows.map(r => ({
-    id: r.dataset.tid || uid(),
-    text: r.querySelector('.tr-text').value.trim(),
-    done: r.querySelector('.tr-done').checked
-  })).filter(t => t.text);
+  return rows.map(r => {
+    const t = {id: r.dataset.tid || uid(), text: r.querySelector('.tr-text').value.trim(), done: r.querySelector('.tr-done').checked};
+    const ci = r.querySelector('.tr-contact'), c = ci.value.trim();
+    if(c !== defaultContact(t.text)) t.contact = c;
+    return t;
+  }).filter(t => t.text);
 }
 document.getElementById('todoRows').addEventListener('click', (e) => {
   const btn = e.target.closest('.metric-remove');
@@ -4115,6 +4130,7 @@ document.getElementById('todoRows').addEventListener('click', (e) => {
     row.remove();
   }else{
     row.querySelector('.tr-text').value = '';
+    row.querySelector('.tr-contact').value = '';
     row.querySelector('.tr-done').checked = false;
     row.classList.remove('done');
   }
@@ -4321,7 +4337,15 @@ function setFormTab(k){
   m.querySelectorAll('#formTabs [data-ftab]').forEach(b => { const on = b.dataset.ftab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   formTabCounts();
 }
+function formContactHints(){
+  const sel = document.getElementById('f_pic'), pic = sel && sel.value && sel.value.replace(/-/g, '').trim() ? sel.value : '';
+  document.querySelectorAll('#todoRows .todo-row').forEach(r => {
+    const on = r.querySelector('.tr-contact').value.trim().toLowerCase() === PIC_CONTACT.toLowerCase();
+    r.querySelector('.tr-who').textContent = on ? (pic ? '= ' + pic : 'PIC belum diisi') : '';
+  });
+}
 function formTabCounts(){
+  formContactHints();
   const c = [...document.querySelectorAll('#todoRows input[type=checkbox]')], n = document.querySelector('#formTabs [data-ftab="task"] .ft-n');
   if(n) n.textContent = c.length ? c.filter(x => x.checked).length + '/' + c.length : '';
 }
@@ -5454,7 +5478,7 @@ function dashTechHtml(it, st){
 function dashProjHtml(it, stOf){
   const st = dashStats(it), f = fin(it);
   const showA = dashTab !== 'tech', showT = dashTab !== 'adm';
-  const flow = st.todos.map(t => `<button type="button" class="dp-t ${t.done ? 'done' : ''}" ${isAdmin ? `data-tg="${it.id}" data-tid="${t.id}"` : 'disabled'} title="${esc(t.text)}"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${esc(t.text)}</button>`).join('');
+  const flow = st.todos.map(t => `<button type="button" class="dp-t ${t.done ? 'done' : ''}" ${isAdmin ? `data-tg="${it.id}" data-tid="${t.id}"` : 'disabled'} title="${esc(t.text)}${contactName(t, it) ? ' · Follow up: ' + esc(contactName(t, it)) : ''}"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${esc(t.text)}${contactName(t, it) ? `<small>· ${esc(contactName(t, it))}</small>` : ''}</button>`).join('');
   return `<article class="dp">
     <header class="dp-h"><div class="dp-hm"><button type="button" class="dp-name" ${it.virtual ? `data-cso="${esc(it.csId)}"` : `data-open="${it.id}"`}>${esc(it.name)}</button><div class="dp-sub">${esc(it.pic || '-')} · ${fmtRp(f.revenue, true)}</div></div>
       <div class="dp-pills">${it.csId && stOf && CS_OK[stOf[it.csId]] ? `<span class="dp-pill cs">Cost: ${CS_OK[stOf[it.csId]]}</span>` : ''}<span class="dp-pill ${!st.docs.length ? 'none' : st.missing ? 'warn' : 'ok'}">${!st.docs.length ? 'Belum ada dokumen' : st.missing ? st.missing + ' nomor kosong' : 'Dokumen lengkap'}</span></div></header>
@@ -8431,5 +8455,17 @@ html .dp-t{min-height:28px;}
   sync();
 })();
 </script>
+<datalist id="contactList"><option value="PIC project"></option><option value="Mba Henny"></option></datalist>
+<style id="contact146">
+.todo-row{flex-wrap:wrap;}
+.tr-fu{flex:0 0 100%;display:flex;align-items:center;gap:8px;padding-left:26px;margin:-2px 0 4px;font-size:12px;color:var(--ink-faint);}
+.tr-fu span{flex:none;}
+html .todo-row .tr-fu input.tr-contact{flex:0 1 190px;width:0;flex-grow:1;max-width:190px;min-width:0;padding:4px 9px;font-size:12px;border-radius:8px;}
+.tr-fu em{font-style:normal;white-space:nowrap;}
+.card-next span small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--ink-soft);}
+.card-next.ok span small{color:var(--ink-faint);}
+.dp-t small{margin-left:4px;font-size:12px;font-weight:500;color:var(--ink-faint);}
+.modal.readonly .tr-fu input{pointer-events:none;}
+</style>
 </body>
 </html>
