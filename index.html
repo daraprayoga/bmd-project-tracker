@@ -2629,7 +2629,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.56';
+const APP_VERSION = '1.57';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -8744,6 +8744,14 @@ html.no-glass.no-wall[data-theme="dark"] body #sidebar .side-util .data-box{bord
 
 html.no-glass.no-wall[data-theme="dark"] body #sidebar :is(#viewSwitch button,#viewSwitch button svg){color:#f2f2f4;}
 html.no-glass.no-wall[data-theme="dark"] body #sidebar #viewSwitch button.active,html.no-glass.no-wall[data-theme="dark"] body #sidebar #viewSwitch button.active svg{color:var(--accent-text);}
+</style>
+
+<style id="side157">
+/* v1.57: blok login satu sumbu di tengah. Badge nama disembunyikan karena tombol Logout sudah menyebut namanya */
+html body #sidebar .admin-login-btn{justify-content:center;border-radius:999px !important;min-height:44px;}
+html body #sidebar .side-status{justify-content:center;text-align:center;padding:8px 0 0;}
+html body #sidebar .side-status .admin-badge{display:none !important;}
+html body #sidebar .side-status .side-hint{text-align:center;padding:0;}
 </style>
 </body>
 </html>
