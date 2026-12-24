@@ -1279,6 +1279,7 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
   .tl-bar.done.kmain{background:var(--accent);color:#fff;}
   .tl-bar.done.ksup{background:var(--ink-soft);color:var(--card);}
   .tl-bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:5px;position:relative;z-index:1;}
+  .tl-bar.out .tl-bn{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);overflow:visible;color:var(--ink);background:var(--card);padding:1px 6px;border-radius:6px;line-height:1.4;}
   .tl-pg{position:absolute;left:0;bottom:0;height:4px;border-radius:0 3px 3px 10px;background:var(--accent);}
   .tl-bar.ksup .tl-pg{background:var(--ink-soft);}
   .tl-rs{position:absolute;right:0;top:0;bottom:0;width:9px;cursor:ew-resize;border-radius:0 10px 10px 0;}
@@ -2629,7 +2630,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.63';
+const APP_VERSION = '1.64';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -7062,18 +7063,29 @@ if(isProc) switchView('cost');
   }
 
   /* ---------- model tampilan ---------- */
+  // v1.64: nama yang nggak muat di dalam bar ditulis utuh di kanan bar
+  const tlCv = document.createElement('canvas').getContext('2d');
+  function labelFit(p){
+    tlCv.font = '700 12px ' + (getComputedStyle(document.body).fontFamily || 'sans-serif');
+    const tw = Math.ceil(tlCv.measureText(p.name || '').width), done = (+p.pct || 0) >= 100;
+    const bw = Math.max(14, (p.e - p.s) * dw() - 2), room = bw - 24 - (done ? 17 : 0) - (!done && bw >= 130 ? 40 : 0);
+    p.out = tw > room;
+    p.ve = p.out ? Math.max(p.e, p.s + Math.ceil((bw + 14 + tw + 16) / dw())) : p.e;
+  }
   function model(it){
     const tl = tlOf(it), T = todayD();
     const ph = tl.ph.map(p => ({...p, s:dayOf(p.start), e:phEnd(p)}));
     const tgt = /^\d{4}-\d{2}-\d{2}$/.test(it.target || '') ? dayOf(it.target) : null;
+    ph.forEach(labelFit);
     let lo = ph.length ? Math.min(...ph.map(p => p.s)) : T, hi = ph.length ? Math.max(...ph.map(p => p.e)) : T + 28;
     lo = Math.min(lo, T) - 3; hi = Math.max(hi, T) + 7;
     if(tgt != null && tgt <= hi + 60 && tgt >= lo - 30){ lo = Math.min(lo, tgt - 3); hi = Math.max(hi, tgt + 4); }
     if(hi - lo < 35) hi = lo + 35;
+    if(ph.length) hi = Math.max(hi, ...ph.map(p => p.ve + 1)); // ruang buat label di luar bar
     // lane layout (pack ke sub-baris)
     let y = 0; const lanes = tl.lanes.map(l => {
       const mine = ph.filter(p => p.lane === l.id).sort((a, b) => a.s - b.s || a.e - b.e), rows = [];
-      mine.forEach(p => { let r = rows.findIndex(end => p.s >= end); if(r < 0){ r = rows.length; rows.push(0); } rows[r] = p.e; p.row = r; });
+      mine.forEach(p => { let r = rows.findIndex(end => p.s >= end); if(r < 0){ r = rows.length; rows.push(0); } rows[r] = p.ve; p.row = r; });
       const h = PAD * 2 + Math.max(1, rows.length) * BH + (Math.max(1, rows.length) - 1) * GAP;
       const L = {...l, top:y, h, rows:rows.length, items:mine}; y += h; return L;
     });
@@ -7160,7 +7172,7 @@ if(isProc) switchView('cost');
       const left = X(M, p.s) + 1, width = Math.max(14, (p.e - p.s) * dw() - 2), top = l.top + PAD + p.row * (BH + GAP), pct = Math.max(0, Math.min(100, +p.pct || 0));
       const isDone = pct >= 100, deps = (p.dep || []).map(d => M.by.get(d)).filter(Boolean);
       const label = `${p.name}, ${fmtD(p.s)} sampai ${fmtD(p.e - 1)}, progress ${pct} persen${deps.length ? ', menunggu ' + deps.map(x => x.name).join(' dan ') : ''}${crit.has(p.id) ? ', jalur kritis' : ''}`;
-      b += `<div class="tl-bar ${l.role === 'main' ? 'kmain' : 'ksup'}${isDone ? ' done' : ''}${crit.has(p.id) ? ' crit' : ''}${TL.sel === p.id ? ' sel' : ''}${canEdit ? ' ed' : ''}" data-id="${p.id}" tabindex="0" role="button" title="${esc(p.name)} (${fmtD(p.s)} sampai ${fmtD(p.e - 1)})" aria-label="${esc(label)}" style="left:${left}px;top:${top}px;width:${width}px;height:${BH}px">
+      b += `<div class="tl-bar ${l.role === 'main' ? 'kmain' : 'ksup'}${isDone ? ' done' : ''}${crit.has(p.id) ? ' crit' : ''}${TL.sel === p.id ? ' sel' : ''}${canEdit ? ' ed' : ''}${p.out ? ' out' : ''}" data-id="${p.id}" tabindex="0" role="button" title="${esc(p.name)} (${fmtD(p.s)} sampai ${fmtD(p.e - 1)})" aria-label="${esc(label)}" style="left:${left}px;top:${top}px;width:${width}px;height:${BH}px">
         <span class="tl-bn">${isDone ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}${esc(p.name)}</span>${width >= 130 && !isDone ? `<span class="tl-bp" aria-hidden="true">${pct}%</span>` : ''}
         ${isDone ? '' : `<i class="tl-pg" style="width:${pct}%"></i>`}
         ${canEdit ? `<i class="tl-rs" aria-hidden="true"></i><i class="tl-dot" title="Tarik ke activity lain untuk bikin ketergantungan" aria-hidden="true"></i>` : ''}</div>`;
