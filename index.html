@@ -2632,7 +2632,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.65';
+const APP_VERSION = '1.67';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -7095,7 +7095,12 @@ if(isProc) switchView('cost');
     // lane layout (pack ke sub-baris)
     let y = 0; const lanes = tl.lanes.map(l => {
       const mine = ph.filter(p => p.lane === l.id).sort((a, b) => a.s - b.s || a.e - b.e), rows = [];
-      mine.forEach(p => { let r = rows.findIndex(end => p.s >= end); if(r < 0){ r = rows.length; rows.push(0); } rows[r] = p.ve; p.row = r; });
+      // v1.66: urutan baris manual (lane.order) menang atas urutan tanggal
+      if(Array.isArray(l.order)){
+        const at = id => { const i = l.order.indexOf(id); return i < 0 ? 1e9 : i; };
+        mine.sort((a, b) => at(a.id) - at(b.id));
+        mine.forEach((p, i) => { p.row = i; rows.push(p.ve); });
+      }else mine.forEach(p => { let r = rows.findIndex(end => p.s >= end); if(r < 0){ r = rows.length; rows.push(0); } rows[r] = p.ve; p.row = r; });
       const h = PAD * 2 + Math.max(1, rows.length) * BH + (Math.max(1, rows.length) - 1) * GAP;
       const L = {...l, top:y, h, rows:rows.length, items:mine}; y += h; return L;
     });
@@ -7192,7 +7197,7 @@ if(isProc) switchView('cost');
     gid('tlLabels').style.height = (Math.max(M.H, 80) + 30) + 'px';
     renderPanel(M);
     const L = gid('tlLegend');
-    const HINT = canEdit ? '<span class="tl-hint">Geser bar untuk pindah, tarik ujung kanan untuk ubah durasi</span>' : '';
+    const HINT = canEdit ? '<span class="tl-hint">Geser kiri-kanan untuk tanggal, atas-bawah untuk urutan, tarik ujung kanan untuk durasi</span>' : '';
     L.innerHTML = `<span><i class="tlg kmain"></i>Utama</span><span><i class="tlg ksup"></i>Amplifier / pendukung</span><span><i class="tlg pg"></i>Progress</span><span><i class="tlg ar"></i>Menunggu (selesai, baru mulai)</span>${TL.crit ? '<span><i class="tlg cr"></i>Jalur kritis</span>' : ''}<span><i class="tlg tg"></i>Target project</span>` + HINT;
   }
 
@@ -7247,6 +7252,7 @@ if(isProc) switchView('cost');
       <span class="tlp-chip ${st.k}">${st.t}</span>
       <label class="tlp-l" for="tp_n">Nama activity</label><input id="tp_n" type="text" value="${esc(p.name)}"${dis}>
       <label class="tlp-l" for="tp_l">Workstream</label><select id="tp_l"${dis}>${tl.lanes.map(l => `<option value="${l.id}"${l.id === p.lane ? ' selected' : ''}>${esc(l.name)} (${ROLES[l.role] || ROLES.sup})</option>`).join('')}</select>
+      ${canEdit ? (() => { const r = rowIds(item(), p.id), i = r.ids.indexOf(p.id); return `<div class="tlp-l">Posisi baris</div><div class="tlp-row"><button type="button" data-prow="-1"${i <= 0 ? ' disabled' : ''}>&uarr; Naik</button><button type="button" data-prow="1"${i >= r.ids.length - 1 ? ' disabled' : ''}>&darr; Turun</button></div>`; })() : ''}
       <div class="tlp-r"><div><label class="tlp-l" for="tp_s">Mulai</label><div class="tlp-st"><input id="tp_s" type="date" value="${p.start}"${dis}>${canEdit ? '<span class="tlp-sb"><button type="button" data-step="tp_s:1" aria-label="Mulai mundur satu hari">+</button><button type="button" data-step="tp_s:-1" aria-label="Mulai maju satu hari">&minus;</button></span>' : ''}</div></div><div><label class="tlp-l" for="tp_d">Durasi (hari)</label><div class="tlp-st"><input id="tp_d" type="number" min="1" max="365" value="${p.e - p.s}"${dis}>${canEdit ? '<span class="tlp-sb"><button type="button" data-step="tp_d:1" aria-label="Tambah satu hari">+</button><button type="button" data-step="tp_d:-1" aria-label="Kurangi satu hari">&minus;</button></span>' : ''}</div></div></div>
       <div class="tlp-info">Selesai ${fmtDY(p.e - 1)} · ${p.e - p.s} hari, ${workdays(p.s, p.e)} hari kerja</div>
       <label class="tlp-l" for="tp_p">Progress: <b id="tp_pv">${Math.round(+p.pct || 0)}</b>%</label><input id="tp_p" type="range" min="0" max="100" step="5" value="${Math.round(+p.pct || 0)}"${dis}>
@@ -7261,6 +7267,7 @@ if(isProc) switchView('cost');
       <label class="tlp-l" for="tl_n">Nama</label><input id="tl_n" type="text" value="${esc(lane.name)}"${dis}>
       <label class="tlp-l" for="tl_r">Peran</label><select id="tl_r"${dis}>${Object.keys(ROLES).map(k => `<option value="${k}"${k === lane.role ? ' selected' : ''}>${ROLES[k]}</option>`).join('')}</select>
       <div class="tlp-info">Utama: pekerjaan inti. Amplifier: konten atau kampanye yang memperkuat yang utama. ${n} activity di workstream ini.</div>
+      ${canEdit && Array.isArray(lane.order) ? '<div class="tlp-row" style="margin-top:12px"><button type="button" data-lauto>Urutkan lagi by tanggal</button></div>' : ''}
       ${canEdit ? '<button type="button" class="tlp-del" data-ldel>Hapus workstream</button>' : ''}`;
     }
   }
@@ -7325,9 +7332,26 @@ if(isProc) switchView('cost');
     commit(before, `"${b.name}" sekarang menunggu "${a.name}"${n ? ` · ${n} activity digeser` : ''}`);
   }
 
+  /* ---------- v1.66: urutan baris ---------- */
+  function rowIds(it, id){
+    const M = model(it), p = M.by.get(id), L = p && M.lanes.find(l => l.id === p.lane);
+    return L ? {lane:L.id, ids:L.items.slice().sort((a, b) => a.row - b.row || a.s - b.s).map(o => o.id)} : null;
+  }
+  function moveRow(it, id, step){
+    const r = rowIds(it, id); if(!r) return 0;
+    const i = r.ids.indexOf(id), j = Math.max(0, Math.min(r.ids.length - 1, i + step)); if(i === j) return 0;
+    r.ids.splice(i, 1); r.ids.splice(j, 0, id);
+    tlOf(it).lanes.find(l => l.id === r.lane).order = r.ids;
+    return j - i;
+  }
+  function rowStep(id, step){
+    const before = snap(); if(!moveRow(item(), id, step)) return false;
+    commit(before, null); return true;
+  }
+
   /* ---------- drag ---------- */
   function startDrag(e, kind, id){
-    const it = item(), x0 = e.clientX, before = snap(); let moved = false, last = 0, info = null; TL.drag = kind !== 'link';
+    const it = item(), x0 = e.clientX, y0 = e.clientY, before = snap(); let moved = false, last = 0, lastR = 0, info = null; TL.drag = kind !== 'link';
     const base = JSON.parse(before);
     if(kind === 'link'){
       const M = model(it), p = M.by.get(id), L = M.lanes.find(l => l.id === p.lane);
@@ -7337,20 +7361,22 @@ if(isProc) switchView('cost');
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); return;
     }
     const mv = ev => {
-      if(Math.abs(ev.clientX - x0) > 3) moved = true; if(!moved) return;
-      const d = Math.round((ev.clientX - x0) / dw()); if(d === last) return; last = d;
+      const dx = ev.clientX - x0, dy = kind === 'move' ? ev.clientY - y0 : 0;
+      if(Math.abs(dx) > 3 || Math.abs(dy) > 6) moved = true; if(!moved) return;
+      const d = Math.abs(dy) > Math.abs(dx) * 1.5 ? 0 : Math.round(dx / dw()), rs = Math.abs(dy) < 26 ? 0 : Math.round(dy / (BH + GAP));
+      if(d === last && rs === lastR) return; last = d; lastR = rs;
       it.tl = JSON.parse(before); const tl = tlOf(it), p = tl.ph.find(x => x.id === id);
-      if(kind === 'move') info = moveCascade(tl, id, d);
+      if(kind === 'move'){ const moveR = rs ? moveRow(it, id, rs) : 0; info = moveCascade(tl, id, d); info.row = moveR; }
       else { p.dur = Math.max(1, (+p.dur || 1) + d); info = {delta:d, n:pushFwd(tl)}; }
       render(); dragTip(id);
     };
     const up = ev => {
       window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('keydown', esc2, true); TL.drag = false;
-      if(!moved || !last){ it.tl = base; TL.sel = id; TL.selLane = null; render(); return; }
+      if(!moved || (!last && !(info && info.row))){ it.tl = base; TL.sel = id; TL.selLane = null; render(); return; }
       const p = tlOf(it).ph.find(x => x.id === id);
       TL.hist.push(before); save(data); render();
       const dd = info && info.delta;
-      toast(kind === 'move' ? `"${p.name}" ${dd > 0 ? 'maju' : 'mundur'} ${Math.abs(dd)} hari${info.n ? ` · ${info.n} activity pengikut ikut` : ''}${info.clamped ? ' (mentok di activity pendahulunya)' : ''}` : `Durasi "${p.name}" jadi ${p.dur} hari${info && info.n ? ` · ${info.n} activity didorong` : ''}`, 5200, {label:'Undo', fn:undo});
+      toast(kind === 'move' && !dd ? (info.row ? `"${p.name}" ${info.row > 0 ? 'turun' : 'naik'} ${Math.abs(info.row)} baris` : `"${p.name}" mentok di activity pendahulunya`) : kind === 'move' ? `"${p.name}" ${dd > 0 ? 'maju' : 'mundur'} ${Math.abs(dd)} hari${info.n ? ` · ${info.n} activity pengikut ikut` : ''}${info.clamped ? ' (mentok di activity pendahulunya)' : ''}` : `Durasi "${p.name}" jadi ${p.dur} hari${info && info.n ? ` · ${info.n} activity didorong` : ''}`, 5200, {label:'Undo', fn:undo});
     };
     const esc2 = ev => { if(ev.key === 'Escape'){ ev.stopPropagation(); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('keydown', esc2, true); TL.drag = false; it.tl = base; render(); } };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('keydown', esc2, true);
@@ -7380,6 +7406,7 @@ if(isProc) switchView('cost');
   body.addEventListener('keydown', e => {
     const bar = e.target.closest('.tl-bar'); if(!bar) return; const id = bar.dataset.id;
     if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); TL.sel = id; TL.selLane = null; render(); const b = body.querySelector(`.tl-bar[data-id="${id}"]`); if(b) b.focus(); return; }
+    if(isAdmin && (e.key === 'ArrowUp' || e.key === 'ArrowDown')){ e.preventDefault(); if(rowStep(id, e.key === 'ArrowDown' ? 1 : -1)){ const nb = body.querySelector(`.tl-bar[data-id="${id}"]`); if(nb) nb.focus(); } return; }
     if(!isAdmin || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault(); const it = item(), tl = tlOf(it), before = snap(), d = e.key === 'ArrowRight' ? 1 : -1;
     if(e.shiftKey){ const p = tl.ph.find(x => x.id === id); p.dur = Math.max(1, (+p.dur || 1) + d); pushFwd(tl); }
@@ -7403,6 +7430,8 @@ if(isProc) switchView('cost');
     const pk = e.target.closest('[data-pick]'); if(pk){ TL.sel = pk.dataset.pick; TL.selLane = null; render(); const b = body.querySelector(`.tl-bar[data-id="${TL.sel}"]`); if(b){ b.scrollIntoView({block:'nearest', inline:'center'}); b.focus({preventScroll:true}); } return; }
     const nv = e.target.closest('[data-pnav]'); if(nv){ const M = model(item()), order = M.lanes.flatMap(l => l.items), i = order.findIndex(o => o.id === TL.sel) + (+nv.dataset.pnav), q = order[i]; if(q){ TL.sel = q.id; render(); const b = body.querySelector(`.tl-bar[data-id="${q.id}"]`); if(b) b.scrollIntoView({block:'nearest', inline:'center'}); const nb = gid('tlPanel').querySelector(`[data-pnav="${nv.dataset.pnav}"]`); if(nb && !nb.disabled) nb.focus(); } return; }
     const sp = e.target.closest('[data-step]'); if(sp && isAdmin){ const [id, d] = sp.dataset.step.split(':'), inp = gid(id); if(inp){ if(id === 'tp_s'){ const v = isoOf(dayOf(inp.value) + (+d)); inp.value = v; } else inp.value = Math.max(1, Math.min(365, (+inp.value || 1) + (+d))); inp.dispatchEvent(new Event('change', {bubbles:true})); } return; }
+    const rw = e.target.closest('[data-prow]'); if(rw && isAdmin){ rowStep(TL.sel, +rw.dataset.prow); const nb = gid('tlPanel').querySelector(`[data-prow="${rw.dataset.prow}"]`); if(nb && !nb.disabled) nb.focus(); return; }
+    if(e.target.closest('[data-lauto]') && isAdmin){ const before = snap(), l = tlOf(item()).lanes.find(x => x.id === TL.selLane); if(l){ delete l.order; commit(before, 'Baris diurutkan by tanggal lagi'); } return; }
     if(e.target.closest('[data-pclose]')){ TL.sel = null; TL.selLane = null; render(); }
     else if(e.target.closest('[data-pdel]')) delPhase(TL.sel);
     else if(e.target.closest('[data-ldel]')) delLane(TL.selLane);
@@ -8795,6 +8824,26 @@ html body #sidebar .side-status .side-hint{text-align:center;padding:0;}
 html body #sidebar #clientFilters{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
 html body #sidebar #clientFilters .filter-item{min-width:0;padding:6px 10px;min-height:34px;gap:6px;}
 html body #sidebar #clientFilters .filter-item:first-child{grid-column:1/-1;}
+</style>
+<style id="tlrow166">
+.tlp-row{display:flex;gap:6px;}
+.tlp-row button{flex:1;border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:10px;padding:7px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}
+.tlp-row button:hover:not(:disabled){background:var(--col-bg);}
+.tlp-row button:disabled{opacity:.35;cursor:default;}
+</style>
+<style id="colglass167">
+/* v1.67: header kolom Board = kaca frosted yang nempel, card lewat di belakangnya */
+html body .board .col > .col-head{
+  background:color-mix(in srgb,var(--col-bg) 58%,transparent) !important;
+  -webkit-backdrop-filter:blur(12px) saturate(180%) !important;backdrop-filter:blur(12px) saturate(180%) !important;
+  border-radius:17px 17px 16px 16px;margin-bottom:4px;padding-bottom:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(0,0,0,.10),0 4px 12px rgba(0,0,0,.05) !important;
+}
+html body .board .col.green > .col-head{background:color-mix(in srgb,var(--col-done-bg) 58%,transparent) !important;}
+html[data-theme="dark"] body .board .col > .col-head{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 .5px rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.25) !important;}
+@media (prefers-reduced-transparency:reduce){
+  html body .board .col > .col-head{background:var(--col-bg) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
+}
 </style>
 </body>
 </html>
