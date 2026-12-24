@@ -1737,6 +1737,8 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
     <div id="boardFilterPanel">
       <div class="side-label">Status <span class="clear" id="clearStatus" style="display:none;">reset</span></div>
       <div class="filter-list" id="statusFilters"></div>
+      <div class="side-label" style="margin-top:14px;">Client</div>
+      <div class="filter-list" id="clientFilters"></div>
     </div>
 
     <div id="bauFilterPanel">
@@ -1863,7 +1865,7 @@ body{background-color:var(--page-bg);background-image:var(--gl-bg);background-at
 
       <div class="filter-row" id="filterRow">
         <div class="dd" id="ddBU">
-          <button type="button" class="dd-trigger" data-dd="ddBU" aria-haspopup="true" aria-expanded="false"><span class="dd-k">Business unit</span><span class="dd-v" id="ddBUval">Semua</span><svg class="dd-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="dd-trigger" data-dd="ddBU" aria-haspopup="true" aria-expanded="false"><span class="dd-k">Client</span><span class="dd-v" id="ddBUval">Semua</span><svg class="dd-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="dd-menu" id="buFilters"></div>
         </div>
         <div class="dd" id="ddSvc">
@@ -2630,7 +2632,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.64';
+const APP_VERSION = '1.65';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -3412,11 +3414,19 @@ function renderSidebarFilters(){
   data.forEach(d => { buCount[d.bu] = (buCount[d.bu] || 0) + 1; });
   const bus = Object.keys(buCount).sort();
   const bf = document.getElementById('buFilters');
-  bf.innerHTML = `<button class="dd-item ${!filterBU ? 'active' : ''}" data-bu=""><span class="lbl">Semua BU</span><span class="cnt">${data.length}</span></button>`
+  bf.innerHTML = `<button class="dd-item ${!filterBU ? 'active' : ''}" data-bu=""><span class="lbl">Semua client</span><span class="cnt">${data.length}</span></button>`
     + bus.map(bu => `<button class="dd-item ${filterBU === bu ? 'active' : ''}" data-bu="${esc(bu)}"><span class="lbl">${esc(bu)}</span><span class="cnt">${buCount[bu]}</span></button>`).join('');
   bf.querySelectorAll('[data-bu]').forEach(el => {
     el.onclick = () => { filterBU = el.dataset.bu || null; closeDD(); renderAll(); };
   });
+  // v1.65: pilih client satu klik di sidebar (isinya sama dengan field Business unit di card)
+  const cl = document.getElementById('clientFilters'), keepTop = cl.scrollTop;
+  cl.innerHTML = [''].concat(bus.slice().sort((a, b) => String(a).localeCompare(String(b), 'id'))).map(bu => {
+    const on = (filterBU || '') === bu;
+    return `<button type="button" class="filter-item ${on ? 'active' : ''}" title="${esc(bu)}" data-client="${esc(bu)}" aria-pressed="${on}"><span class="lbl">${bu ? esc(bu) : 'Semua client'}</span><span class="cnt">${bu ? buCount[bu] : data.length}</span></button>`;
+  }).join('');
+  cl.querySelectorAll('[data-client]').forEach(el => { el.onclick = () => { const v = el.dataset.client || null; filterBU = v === filterBU ? null : v; renderAll(); }; });
+  cl.scrollTop = keepTop;
   document.getElementById('ddBUval').textContent = filterBU || 'Semua';
   document.getElementById('ddBU').classList.toggle('active', !!filterBU);
 
@@ -6899,7 +6909,7 @@ if(isProc) switchView('cost');
     if(!chipsEl) return;
     const c = [];
     if(filterStatus !== 'all') c.push(['status', 'Status: ' + (STATUS_LABEL[filterStatus] || filterStatus)]);
-    if(filterBU) c.push(['bu', 'BU: ' + filterBU]);
+    if(filterBU) c.push(['bu', 'Client: ' + filterBU]);
     if(filterService) c.push(['svc', 'Layanan: ' + filterService]);
     if(filterMargin){ const m = document.getElementById('ddMarginVal'); c.push(['margin', 'Margin: ' + (m ? m.textContent : filterMargin)]); }
     if(searchTerm.trim()) c.push(['q', 'Cari: "' + searchTerm.trim() + '"']);
@@ -8779,6 +8789,12 @@ html body #sidebar .admin-login-btn{justify-content:center;border-radius:999px !
 html body #sidebar .side-status{justify-content:center;text-align:center;padding:8px 0 0;}
 html body #sidebar .side-status .admin-badge{display:none !important;}
 html body #sidebar .side-status .side-hint{text-align:center;padding:0;}
+</style>
+<style id="client165">
+/* v1.65: client dua kolom supaya muat tanpa scroll sendiri */
+html body #sidebar #clientFilters{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+html body #sidebar #clientFilters .filter-item{min-width:0;padding:6px 10px;min-height:34px;gap:6px;}
+html body #sidebar #clientFilters .filter-item:first-child{grid-column:1/-1;}
 </style>
 </body>
 </html>
