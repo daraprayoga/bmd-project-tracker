@@ -2632,7 +2632,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.67';
+const APP_VERSION = '1.68';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -8836,7 +8836,7 @@ html body #sidebar #clientFilters .filter-item:first-child{grid-column:1/-1;}
 html body .board .col > .col-head{
   background:color-mix(in srgb,var(--col-bg) 58%,transparent) !important;
   -webkit-backdrop-filter:blur(12px) saturate(180%) !important;backdrop-filter:blur(12px) saturate(180%) !important;
-  border-radius:17px 17px 16px 16px;margin-bottom:4px;padding-bottom:10px;
+  border-radius:17px 17px 0 0;margin-bottom:4px;padding-bottom:10px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(0,0,0,.10),0 4px 12px rgba(0,0,0,.05) !important;
 }
 html body .board .col.green > .col-head{background:color-mix(in srgb,var(--col-done-bg) 58%,transparent) !important;}
