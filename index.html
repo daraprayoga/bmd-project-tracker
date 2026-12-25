@@ -2632,7 +2632,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.68';
+const APP_VERSION = '1.70';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -3358,7 +3358,7 @@ function renderStatBar(){
           ${s.b ? `<span class="badge-pill ${s.b.c}">${s.b.t}</span>` : ''}
         </div>
         ${s.viz || ''}
-        ${s.mg ? `<div class="stat-row stat-mg">${s.mg.map(m => `<button type="button" class="badge-pill ${m.c} mg-pill ${filterMargin === m.k ? 'sel' : ''}" data-mgpill="${m.k}" title="${m.tip}. Klik buat filter.">${m.t}</button>`).join('')}</div>` : ''}
+        ${s.mg ? `<div class="stat-row stat-mg">${s.mg.filter(m => +(String(m.t).match(/^\d+/)||[0])[0] > 0 || filterMargin === m.k).map(m => `<button type="button" class="badge-pill ${m.c} mg-pill ${filterMargin === m.k ? 'sel' : ''}" data-mgpill="${m.k}" title="${m.tip}. Klik buat filter.">${m.t}</button>`).join('')}</div>` : ''}
       </div>
     </div>`).join('');
 
@@ -6235,7 +6235,7 @@ function dvBlockHtml(item){
   const gs = dvGroups(item);
   const edit = isAdmin ? `<button type="button" class="dv-edit" data-dv="${item.id}" title="Update target &amp; deliverable" aria-label="Update target dan deliverable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button>` : '';
   const head = `<div class="dv-head"><span class="dv-go">Target vs deliverable</span>${edit}</div>`;
-  if(!gs.length) return `<div class="dv" data-dvgo="${item.id}" role="link" tabindex="0" title="Buka menu Target">${head}<div class="dv-empty">Belum ada target.${isAdmin ? ' Klik pensil buat isi.' : ''}</div></div>`;
+  if(!gs.length) return isAdmin ? `<div class="dv" data-dvgo="${item.id}" role="link" tabindex="0" title="Buka menu Target">${head}</div>` : '';
   const fromTarget = gs.some(g => !g.qty && g.target > 0);
   const rows = gs.slice(0, 3).map(g => {
     const pct = g.target > 0 ? Math.round(g.actual / g.target * 100) : null;
@@ -8843,6 +8843,17 @@ html body .board .col.green > .col-head{background:color-mix(in srgb,var(--col-d
 html[data-theme="dark"] body .board .col > .col-head{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 .5px rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.25) !important;}
 @media (prefers-reduced-transparency:reduce){
   html body .board .col > .col-head{background:var(--col-bg) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
+}
+</style>
+<style id="touch169">
+/* v1.69 (unslop-ui): angka lebar sama, target sentuh 44px di HP */
+.cnt,.dd-menu .dd-item .cnt,.badge-pill,.mg-pill{font-variant-numeric:tabular-nums;}
+@media (hover:none) and (pointer:coarse){
+  html .mobile-filter-btn{min-width:44px;min-height:44px;}
+  html .view-switch button,html .view-toggle button,html #viewToggle button{min-height:44px !important;}
+  html .dd-trigger{min-height:44px;}
+  html .card-cmt{min-width:44px;min-height:44px;justify-content:center;}
+  html .mg-pill::after{inset:-9px -4px;}
 }
 </style>
 </body>
