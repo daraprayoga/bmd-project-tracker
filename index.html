@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script>try{if(/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent))document.documentElement.classList.add('is-safari');}catch(e){}</script>
 <script>try{var __t=localStorage.getItem('bmd-theme');if(!__t)__t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,6 +19,7 @@
 <style>
   /* v0.61: ukuran default 90% di desktop (layar kecil atau skala Windows 125-150% terasa kebesaran) */
   @media(min-width:901px){:root{--ui-zoom:.9;} html{zoom:var(--ui-zoom);}}
+  html.is-safari{--ui-zoom:1;zoom:1;}
   @media print{:root{--ui-zoom:1;} html{zoom:1;}}
   :root{
   /* Palette derived from the AGIT logo: maroon #7C1442, orange #F79021, blue #0053A0 */
@@ -2640,7 +2642,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.81';
+const APP_VERSION = '1.82';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
