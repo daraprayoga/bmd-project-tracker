@@ -2642,7 +2642,7 @@ const CFG_PIN_PATH = 'dmd-tracker/config/reviewPin';
 // Bump this (and the delivered filename) every time a new revision goes out,
 // so it's always clear which version is live on a given browser/device.
 const YM_RE = /^\d{4}-\d{2}$/;
-const APP_VERSION = '1.94';
+const APP_VERSION = '1.95';
 document.getElementById('appVersion').textContent = `BMD Project Tracker · v${APP_VERSION}`;
 let db = null, boardRef = null, cloudReady = false, applyCloudSnap = null;
 const CLIENT_TAG = Math.random().toString(36).slice(2, 6);
@@ -3834,11 +3834,15 @@ document.getElementById('cfOk').onclick = () => {
 };
 
 /* BACKUP */
+function bkFileName(kind, d){
+  const z = n => String(n).padStart(2, '0'), r = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+  return `bmd-backup-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}-${kind === 'auto' ? 2 : 1}${r}.json`;
+}
 document.getElementById('exportBtn').onclick = () => {
   const blob = new Blob([JSON.stringify({app: 'bmd-project-tracker', version: APP_VERSION, items: data, archive: archData}, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = `project-board-backup-${todayStr()}.json`;
+  a.href = url; a.download = bkFileName('manual', new Date());
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
   toast(`${data.length} project${archData.length ? ` dan ${archData.length} card arsip` : ''} di-backup`);
@@ -6426,8 +6430,7 @@ function autoBackupTick(){
     boardRef.once('value').then(snap => {
       const val = snap.val();
       if(!val || !val.cost) return;
-      const d = new Date(now), z = n => String(n).padStart(2, '0');
-      const name = `bmd-autobackup-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`;
+      const name = bkFileName('auto', new Date(now));
       const body = Object.assign({type: 'bmd-full-backup', at: d.toISOString(), version: APP_VERSION}, val);
       const url = URL.createObjectURL(new Blob([JSON.stringify(body)], {type: 'application/json'}));
       const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
